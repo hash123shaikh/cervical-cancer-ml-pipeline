@@ -29,17 +29,19 @@ def check_drift(current_df):
     common_cols  = [c for c in feature_cols if c in reference_df.columns]
     ref = reference_df[common_cols].astype(float)
     cur = current_df[common_cols].astype(float)
-    report = Report(metrics=[DataDriftPreset()])
+    # One fixed test. Left to itself, Evidently changes the test above 1,000 reference rows and then flags almost any small batch.
+    report = Report(metrics=[DataDriftPreset(stattest="ks")])
     report.run(reference_data=ref, current_data=cur)
     DRIFT_REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     report.save_html(str(DRIFT_REPORT_PATH))
     result       = report.as_dict()
     drift_result = result["metrics"][0]["result"]
-    drifted_columns = [col for col,data in drift_result.get("drift_by_columns",{}).items() if data.get("drift_detected",False)]
+    by_column       = result["metrics"][1]["result"]["drift_by_columns"]
+    drifted_columns = [col for col,data in by_column.items() if data["drift_detected"]]
     share_drifted   = drift_result.get("share_of_drifted_columns", 0.0)
     drift_detected  = float(share_drifted) > DRIFT_THRESHOLD
     status = {"drift_detected":drift_detected,"drifted_columns":drifted_columns,
-        "share_drifted":round(float(share_drifted),4),"threshold":DRIFT_THRESHOLD,
+        "share_drifted":round(float(share_drifted),4),"threshold":DRIFT_THRESHOLD,"test":"Kolmogorov-Smirnov",
         "n_columns_tested":len(common_cols),"report_path":str(DRIFT_REPORT_PATH),
         "checked_at":datetime.utcnow().isoformat(),"reference_rows":len(ref),"current_rows":len(cur)}
     with open(DRIFT_STATUS_PATH,"w") as f: json.dump(status, f, indent=2)

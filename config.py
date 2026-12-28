@@ -91,6 +91,7 @@ N_RISK_STRATA        = int(os.getenv("N_RISK_STRATA", "3"))   # low / moderate /
 # ── Drift detection ────────────────────────────────────────────────────────────
 REFERENCE_STATS_PATH = MODELS_DIR / "reference_stats.parquet"
 DRIFT_THRESHOLD      = float(os.getenv("DRIFT_THRESHOLD", "0.15"))
+DRIFT_WINDOW         = int(os.getenv("DRIFT_WINDOW", "105"))   # newest patients compared: a week of 15 per day
 DRIFT_REPORT_PATH    = REPORTS_DIR / "drift_report.html"
 DRIFT_STATUS_PATH    = REPORTS_DIR / "drift_status.json"
 

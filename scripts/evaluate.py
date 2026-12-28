@@ -1,4 +1,4 @@
-"""Check the two numbers the running service reports about itself: its score (AUC) and its drift alarms.
+"""Check the two numbers the service reported about itself before its faults were fixed: its score (AUC) and its drift alarms.
 
     python scripts/evaluate.py            # about a minute, needs data/raw/risk_factors_cervical_cancer.csv
 

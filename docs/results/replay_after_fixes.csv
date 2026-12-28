@@ -1,0 +1,21 @@
+day,rows_held,new_rows,compared,share_drifted,drift_alarm,drifted_columns
+1,615,15,15,0.0541,0,stds_time_first_diagnosis stds_time_last_diagnosis
+2,630,15,30,0.0541,0,stds_time_first_diagnosis stds_time_last_diagnosis
+3,645,15,45,0.0541,0,stds_time_first_diagnosis stds_time_last_diagnosis
+4,660,15,60,0.0541,0,stds_time_first_diagnosis stds_time_last_diagnosis
+5,675,15,75,0.027,0,stds_time_last_diagnosis
+6,690,15,90,0.0811,0,age age_group stds_time_last_diagnosis
+7,705,15,105,0.0541,0,age stds_time_last_diagnosis
+8,720,15,105,0.0811,0,age age_group stds_time_last_diagnosis
+9,735,15,105,0.0811,0,age age_group stds_time_last_diagnosis
+10,750,15,105,0.0811,0,age age_group stds_time_last_diagnosis
+11,765,15,105,0.0811,0,age age_group stds_time_last_diagnosis
+12,780,15,105,0.0541,0,stds_time_first_diagnosis stds_time_last_diagnosis
+13,795,15,105,0.0541,0,stds_time_first_diagnosis stds_time_last_diagnosis
+14,810,15,105,0.0541,0,stds_time_first_diagnosis stds_time_last_diagnosis
+15,825,15,105,0.027,0,stds_time_last_diagnosis
+16,840,15,105,0.027,0,stds_time_last_diagnosis
+17,855,15,105,0.0541,0,age stds_time_last_diagnosis
+18,858,3,105,0.0541,0,age stds_time_last_diagnosis
+19,858,0,,,,
+20,858,0,,,,

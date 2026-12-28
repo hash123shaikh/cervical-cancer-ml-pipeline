@@ -11,8 +11,8 @@ import pytest
 @pytest.fixture(autouse=True)
 def isolated_db(tmp_path, monkeypatch):
     """Redirect DB to a temp path so tests don't touch the real database."""
-    import config
-    monkeypatch.setattr(config, "RAW_DB_PATH", tmp_path / "test.db")
+    from src.ingestion import ingestor
+    monkeypatch.setattr(ingestor, "RAW_DB_PATH", tmp_path / "test.db")
 
 
 def test_init_db_is_idempotent():

@@ -29,16 +29,16 @@ screening history, and population-scale registry linkage.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/opening-dark.svg">
-  <img src="assets/opening-light.svg" width="100%" alt="Six steps. 1, women attend screening: 858 patients, 55 positive biopsies. 2, answers become 32 numbers, and 26 of them have gaps. 3, XGBoost estimates the chance of a positive biopsy and K-means finds the closest group. 4, the more urgent view sets the recall: 3 years, 12 months or referral now. 5, the service runs every day: 43 daily runs, none failed. 6, it reports an AUC of 0.85, but 0.60 when each patient is counted once.">
+  <img src="assets/opening-light.svg" width="100%" alt="Six steps. 1, women attend screening: 858 patients, 55 positive biopsies. 2, answers become 32 numbers, and 26 of them have gaps. 3, XGBoost estimates the chance of a positive biopsy and K-means finds the closest group. 4, the more urgent view sets the recall: 3 years, 12 months or referral now. 5, the service runs every day: 43 daily runs, none failed. 6, it reported an AUC of 0.85, but 0.60 when each patient is counted once.">
 </picture>
 
 <sub>Drawings: DBCLS (CC BY 4.0), Simon Dürr and OpenClipart (CC0), via [Bioicons](https://bioicons.com). [Credits](assets/drawings/README.md).</sub>
 
 > [!IMPORTANT]
 > **What we learned by running it.** The service did its job: 43 daily runs, none failed. The model is a different story.
-> The service reports an AUC of 0.85, but only because its demo data had started to repeat. **With each patient counted
+> The service reported an AUC of 0.85, but only because its demo data had started to repeat. **With each patient counted
 > once, the AUC is 0.60** (95% interval 0.52 to 0.67), a little better than a coin toss. [The full story](#what-43-days-of-running-showed) is
-> the most useful result of this project.
+> the most useful result of this project. The faults it revealed are now [fixed and tested](#acknowledged-limitations).
 
 ---
 
@@ -143,9 +143,14 @@ with 1,000 reference rows, 40 in 40 with 1,001. So the daily retraining since 20
 **The groups say something, but little.** With all 858 patients in, K-means formed two groups. A positive biopsy was found in 14.1% of the
 smaller group (78 patients) and in 5.6% of the larger one (780).
 
+**After the fixes.** We replayed the whole stream with the corrected code. It stopped after the last patient, on day 18, and raised
+no alarm. One consequence is worth knowing: without an alarm XGBoost is not retrained, so on this demo data the service keeps the model from the first
+600 patients. A better model needs better data, above all a current HPV test result, which this dataset does not hold.
+
 > [!TIP]
 > Check it yourself: `python scripts/evaluate.py` takes about a minute. Numbers: [`evaluation.json`](docs/results/evaluation.json)
-> and, day by day, [`service_history.csv`](docs/results/service_history.csv).
+> and, day by day, [`service_history.csv`](docs/results/service_history.csv) (before) and
+> [`replay_after_fixes.csv`](docs/results/replay_after_fixes.csv) (after).
 
 ### What this system demonstrates
 
@@ -167,7 +172,7 @@ smaller group (78 patients) and in 5.6% of the larger one (780).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/workflow-dark.svg">
-  <img src="assets/workflow-light.svg" width="100%" alt="Two workflows. a, every day at 06:00 UTC: new rows, store, clean, features, compare with the reference. If more than 15% of the features changed, XGBoost is retrained; K-means is refitted every day; models and reports are saved. b, for one patient: XGBoost gives a chance and its reasons, K-means gives the group, and the more urgent of the two sets the recall.">
+  <img src="assets/workflow-light.svg" width="100%" alt="Two workflows. a, every day at 06:00 UTC: new rows, store, clean, features, compare the newest 105 patients with the reference. If more than 15% of the features changed, XGBoost is retrained; K-means is refitted every day; models and reports are saved. b, for one patient: XGBoost gives a chance and its reasons, K-means gives the group, and the more urgent of the two sets the recall.">
 </picture>
 
 ---
@@ -406,13 +411,15 @@ Risk tiers: `low` (< 30%) · `moderate` (30% to under 60%) · `high` (60% or mor
 
 ### Detection
 
-Each daily batch is compared against the reference distribution (the first 600 rows; after a
-retraining, all rows held at that time) using **Evidently AI's DataDriftPreset**. Evidently picks the test by the size of the reference:
+Each day the newest patients are compared against the reference distribution (the first 600 rows; after a
+retraining, all rows held at that time) using **Evidently AI's DataDriftPreset**:
 
-| Reference | Continuous features (age, smokes_years, …) | Binary features (stds flags, iud, …) |
-|---|---|---|
-| up to 1,000 rows | Kolmogorov-Smirnov test | Z-test, chi-square test |
-| over 1,000 rows | Wasserstein distance | Jensen-Shannon distance |
+| | |
+|---|---|
+| **Who is compared** | the newest 105 patients, about a week (`DRIFT_WINDOW`); fewer in the first week |
+| **Test** | Kolmogorov-Smirnov for every feature, whatever the size of the reference |
+| **Strength** | no normality assumption, and few false alarms |
+| **Weakness** | cautious for yes/no features: a small change in one of them can be missed |
 
 ### Decision rule
 
@@ -420,7 +427,7 @@ If **> 15% of feature columns** show drift → flag retraining.
 
 15% is intentionally conservative. Cervical cancer screening data shifts slowly
 (population demographics and screening guidelines evolve over years). With only
-15 rows per day, a more aggressive threshold would generate noisy false alarms
+about 100 patients per check, a more aggressive threshold would generate noisy false alarms
 from sampling variance rather than real distribution change.
 
 ### Response to detected drift
@@ -431,16 +438,16 @@ from sampling variance rather than real distribution change.
 
 ### Acknowledged limitations
 
-Found by running the service, and not fixed in the code yet:
+Found by running the service, now fixed, each with its own test in `tests/test_faults.py`:
 
-| What happens | Effect | What would fix it |
+| What went wrong | Effect | The fix |
 |---|---|---|
-| The demo stream starts again after the last patient | the reported AUC is too high | stop at the end, or keep each patient's rows in one fold |
-| The drift test changes above 1,000 reference rows | an alarm and a retraining every day | choose one test and compare at least a week of patients |
-| The web service loads XGBoost once and keeps it | a retrained model is used only after a restart | reload the model after training |
-| `drifted_columns` in `/drift/status` is always empty | the names are only in the HTML report | read them from the second part of Evidently's result |
+| The demo stream started again after the last patient | the reported AUC was too high | the stream stops; identical rows always stay in the same fold |
+| The drift test changed above 1,000 reference rows | an alarm and a retraining every day | one fixed test, on a week of patients instead of a day |
+| The web service loaded XGBoost once and kept it | a retrained model was used only after a restart | the model is read again when its file changes |
+| `drifted_columns` in `/drift/status` was always empty | no names of the changed features | the names are now listed |
 
-By design:
+Still true, by design:
 
 - We monitor **covariate shift** (feature distributions), not **concept drift**
   (label distribution). A complete production system would additionally track:
@@ -467,11 +474,11 @@ Tests cover:
 - `test_ingestion.py` — DB init idempotency, ingest/retrieve, empty batch, history
 - `test_preprocessing.py` — `"?"` replacement, NaN-free output, stats reuse, age_group validity
 - `test_clustering.py` — group summary, valid strata, recall months per stratum
+- `test_faults.py` — one test for each fault found by running the service
 - `test_api.py` — health check, validation errors, batch predict count; model-dependent tests auto-skip if no model
 
 > [!NOTE]
-> Without a trained model: 25 of 29 tests pass and 2 are skipped. Two more (`test_batch_history` and
-> `test_get_stratum_summary_before_fit_returns_message`) pass alone but fail in a full run, because the tests share one temporary folder.
+> Without a trained model, 33 tests pass and 2 are skipped; with one, all 35 run. Tests of the database and the models write only to temporary folders.
 
 ---
 
@@ -551,9 +558,10 @@ cervical-cancer-ml/
 │   ├── test_ingestion.py
 │   ├── test_preprocessing.py
 │   ├── test_clustering.py
+│   ├── test_faults.py
 │   └── test_api.py
 │
-├── docs/results/                  # evaluation.json, service_history.csv
+├── docs/results/                  # evaluation.json, service_history.csv, replay_after_fixes.csv
 ├── assets/                        # Pictures, and the credits of the drawings
 │
 ├── data/

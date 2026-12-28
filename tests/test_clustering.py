@@ -31,10 +31,10 @@ def _sample_df(n: int = 80) -> pd.DataFrame:
 @pytest.fixture(autouse=True)
 def isolated_paths(tmp_path, monkeypatch):
     """Redirect model artefacts to tmp dir so tests don't touch real models."""
-    import config
-    monkeypatch.setattr(config, "CLUSTER_MODEL_PATH",  tmp_path / "stratifier.joblib")
-    monkeypatch.setattr(config, "CLUSTER_SUMMARY_PATH", tmp_path / "summary.json")
-    monkeypatch.setattr(config, "MODELS_DIR",           tmp_path)
+    from src.clustering import risk_stratifier
+    monkeypatch.setattr(risk_stratifier, "CLUSTER_MODEL_PATH",  tmp_path / "stratifier.joblib")
+    monkeypatch.setattr(risk_stratifier, "CLUSTER_SUMMARY_PATH", tmp_path / "summary.json")
+    monkeypatch.setattr(risk_stratifier, "MODELS_DIR",           tmp_path)
 
 
 def test_fit_returns_summary_with_expected_keys():

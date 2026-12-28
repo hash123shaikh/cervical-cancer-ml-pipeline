@@ -4,7 +4,7 @@ from datetime import datetime
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-from config import LOG_FILE, LOG_LEVEL, MODEL_METRICS_PATH, SCHEDULE_HOUR, SCHEDULE_MINUTE
+from config import DRIFT_WINDOW, LOG_FILE, LOG_LEVEL, MODEL_METRICS_PATH, REFERENCE_SIZE, SCHEDULE_HOUR, SCHEDULE_MINUTE
 
 logger = logging.getLogger(__name__)
 
@@ -13,6 +13,9 @@ def _setup_logging():
     logging.basicConfig(level=getattr(logging, LOG_LEVEL.upper(), logging.INFO),
         format="%(asctime)s [%(levelname)s] %(name)s — %(message)s",
         handlers=[logging.FileHandler(str(LOG_FILE)), logging.StreamHandler()], force=True)
+
+def _log_run(summary):
+    with open(LOG_FILE.parent / "pipeline_runs.jsonl","a") as f: f.write(json.dumps(summary)+"\n")
 
 def run_pipeline_cycle():
     started_at = datetime.utcnow().isoformat()
@@ -27,7 +30,9 @@ def run_pipeline_cycle():
         init_db()
         batch = get_next_batch()
         if batch is None or batch.empty:
-            return {"started_at":started_at,"skipped":True}
+            summary.update(skipped=True, reason="no new patients", completed_at=datetime.utcnow().isoformat())
+            _log_run(summary)
+            return summary
         ingestion_id = ingest_batch(batch)
         summary["steps"]["ingestion"] = {"ingestion_id":ingestion_id,"rows":len(batch)}
         raw_df = load_all_rows()
@@ -36,9 +41,9 @@ def run_pipeline_cycle():
         featured_df = engineer_features(processed_df)
         save_processed(featured_df, split="train")
         summary["steps"]["feature_engineering"] = {"n_features":len(featured_df.columns)}
-        batch_processed, _ = preprocess(batch, fit=False, stats=stats)
-        batch_featured      = engineer_features(batch_processed)
-        drift_status        = check_drift(batch_featured)
+        # the newest patients (about a week), but not the ones the service started with
+        arrived = max(len(batch), len(featured_df) - REFERENCE_SIZE)
+        drift_status = check_drift(featured_df.tail(min(DRIFT_WINDOW, arrived)))
         summary["steps"]["drift_detection"] = drift_status
         should_retrain = drift_status["drift_detected"] or not MODEL_METRICS_PATH.exists()
         if should_retrain:
@@ -56,8 +61,7 @@ def run_pipeline_cycle():
         logger.exception("Pipeline cycle failed: %s", exc)
         summary["error"] = str(exc)
     summary["completed_at"] = datetime.utcnow().isoformat()
-    run_log = LOG_FILE.parent / "pipeline_runs.jsonl"
-    with open(run_log,"a") as f: f.write(json.dumps(summary)+"\n")
+    _log_run(summary)
     return summary
 
 def start_scheduler():

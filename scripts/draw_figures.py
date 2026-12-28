@@ -77,7 +77,7 @@ def opening(theme):
     d = EVAL["data"]
     a = Art(theme, 880, 690, "From a screening visit to a question of trust",
             f"1, women attend screening. 2, answers become numbers. 3, two models look at each patient. 4, the more urgent view sets the recall. 5, the service has run on {len(DAYS)} days. "
-            f"6, it reports a score of {SERVICE:.2f}, but {ONCE['auc']:.2f} when each patient counts once.")
+            f"6, it reported a score of {SERVICE:.2f}, but {ONCE['auc']:.2f} when each patient counts once.")
     t = a.t
     X, Y = (12, 312, 612), (30, 380)
     for i, (h, s) in enumerate((("Women attend screening", f"{d['patients']} patients, {d['positive']} positive biopsies"), ("Answers become numbers", "32 facts about each patient"),
@@ -117,7 +117,7 @@ def opening(theme):
 
     def at(v):
         return 636 + (v - .5) / .5 * 214
-    for y, name, v, color in ((474, "What the service reports", SERVICE, t["soft"]), (548, "Each patient counted once", ONCE["auc"], t["one"])):
+    for y, name, v, color in ((474, "What the service reported", SERVICE, t["soft"]), (548, "Each patient counted once", ONCE["auc"], t["one"])):
         a.text(644, y - 18, name, 15, weight=600)
         a.line(at(.5), y, at(v), y, color, 3)
         a.dot(at(v), y, 8, color)
@@ -134,7 +134,7 @@ def opening(theme):
 
 def workflow(theme):
     a = Art(theme, 880, 742, "How the pipeline works",
-            "a, every day: 15 rows arrive, are stored, cleaned, turned into features and compared with the reference. If more than 15% of features changed, XGBoost is retrained; K-means is refitted "
+            "a, every day: 15 rows arrive, are stored, cleaned and turned into features, and the newest 105 patients are compared with the reference. If more than 15% of features changed, XGBoost is retrained; K-means is refitted "
             "every day. b, on request: the facts of one patient go to both models, and the more urgent of the two sets the recall.")
     t = a.t
 
@@ -147,7 +147,7 @@ def workflow(theme):
     a.text(40, 30, "Every day at 06:00 UTC, on its own", 20, weight=700)
     X = (90, 265, 440, 615, 790)
     for x, (h, ls) in zip(X, (("New rows", ("15 from the", "data stream")), ("Store", ("SQLite, with time", "and batch number")), ("Clean", ("fill the gaps,", "cap extreme values")),
-                              ("Features", ("32 facts and", "5 built from them")), ("Compare", ("with the reference", "patients (Evidently)")))):
+                              ("Features", ("32 facts and", "5 built from them")), ("Compare", ("the newest 105 with", "the reference")))):
         node(x, 82, h, ls)
     for x, y in zip(X, X[1:]):
         a.arrow(x + 72, 98, y - 72, 98)

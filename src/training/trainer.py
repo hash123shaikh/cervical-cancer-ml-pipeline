@@ -1,11 +1,12 @@
 import json
 import logging
+import os
 from datetime import datetime
 from pathlib import Path
 import joblib
 import pandas as pd
 from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
-from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.model_selection import StratifiedGroupKFold, cross_val_score
 import xgboost as xgb
 import sys
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
@@ -27,8 +28,10 @@ def train(df):
         subsample=0.8, colsample_bytree=0.8, min_child_weight=5, gamma=1,
         reg_alpha=0.1, reg_lambda=1.0, scale_pos_weight=_scale_pos_weight(y),
         eval_metric="auc", random_state=42, n_jobs=-1)
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-    cv_scores = cross_val_score(model, X, y, cv=cv, scoring="roc_auc")
+    # identical rows are treated as one patient and stay in the same fold
+    same_patient = pd.util.hash_pandas_object(X, index=False).values
+    cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)
+    cv_scores = cross_val_score(model, X, y, cv=cv, groups=same_patient, scoring="roc_auc")
     model.fit(X, y, verbose=False)
     y_pred = model.predict(X)
     y_prob = model.predict_proba(X)[:,1]
@@ -39,8 +42,10 @@ def train(df):
         "train_f1": round(float(f1_score(y,y_pred,zero_division=0)),4),
         "train_accuracy": round(float(accuracy_score(y,y_pred)),4)}
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    joblib.dump(model, MODEL_PATH)
     with open(FEATURE_NAMES_PATH,"w") as f: json.dump(feature_cols, f, indent=2)
+    unfinished = MODEL_PATH.with_suffix(".tmp")   # the web service must never read a half-written model
+    joblib.dump(model, unfinished)
+    os.replace(unfinished, MODEL_PATH)
     with open(MODEL_METRICS_PATH,"w") as f: json.dump(metrics, f, indent=2)
     logger.info("CV AUC: %.3f ± %.3f | Train AUC: %.3f | F1: %.3f",
         metrics["cv_auc_mean"],metrics["cv_auc_std"],metrics["train_auc"],metrics["train_f1"])

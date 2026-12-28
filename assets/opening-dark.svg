@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="690" viewBox="0 0 880 690" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" role="img" aria-labelledby="t d">
 <title id="t">From a screening visit to a question of trust</title>
-<desc id="d">1, women attend screening. 2, answers become numbers. 3, two models look at each patient. 4, the more urgent view sets the recall. 5, the service has run on 43 days. 6, it reports a score of 0.85, but 0.60 when each patient counts once.</desc>
+<desc id="d">1, women attend screening. 2, answers become numbers. 3, two models look at each patient. 4, the more urgent view sets the recall. 5, the service has run on 43 days. 6, it reported a score of 0.85, but 0.60 when each patient counts once.</desc>
 <rect x="0.0" y="0.0" width="880.0" height="690.0" fill="#0d1117" stroke="none" stroke-width="2"/>
 <text x="12.0" y="30.0" font-size="22" font-weight="700" text-anchor="start" fill="#3fb8cf">1</text>
 <text x="34.0" y="30.0" font-size="18" font-weight="700" text-anchor="start" fill="#e6edf3">Women attend screening</text>
@@ -70,7 +70,7 @@
 <text x="438.0" y="518.0" font-size="15" font-weight="400" text-anchor="start" fill="#e6edf3">check for change</text>
 <text x="438.0" y="546.0" font-size="15" font-weight="400" text-anchor="start" fill="#e6edf3">retrain if needed</text>
 <text x="441.0" y="612.0" font-size="15" font-weight="400" text-anchor="middle" fill="#a5adb7">in Docker, on one server</text>
-<text x="644.0" y="456.0" font-size="15" font-weight="600" text-anchor="start" fill="#e6edf3">What the service reports</text>
+<text x="644.0" y="456.0" font-size="15" font-weight="600" text-anchor="start" fill="#e6edf3">What the service reported</text>
 <line x1="636.0" y1="474.0" x2="786.4" y2="474.0" stroke="#a5adb7" stroke-width="3"/>
 <circle cx="786.4" cy="474.0" r="8" fill="#a5adb7" stroke="#0d1117" stroke-width="2"/>
 <text x="801.4" y="480.0" font-size="18" font-weight="700" text-anchor="start" fill="#e6edf3">0.85</text>

@@ -36,9 +36,9 @@ def get_next_batch(batch_size=None):
     state = _load_state()
     idx = state["current_index"]
     if idx >= len(df):
-        logger.warning("Stream exhausted. Wrapping to start.")
-        idx = REFERENCE_SIZE
-        state["current_index"] = idx
+        # Starting again would bring the same patients back and make the model look better than it is.
+        logger.warning("Stream finished: every patient has been used once. No new batch.")
+        return None
     batch = df.iloc[idx: idx + batch_size].copy().reset_index(drop=True)
     batch["ingested_at"] = datetime.utcnow().isoformat()
     state["current_index"] = idx + len(batch)
