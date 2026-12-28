@@ -1,5 +1,7 @@
 # Cervical Cancer Risk-Based Screening — End-to-End ML Pipeline
 
+**[Try it in your browser](https://hash123shaikh.github.io/cervical-cancer-ml-pipeline/)**: change the facts of an invented patient and watch the two models decide.
+
 ## Problem Statement
 
 Cervical cancer is one of the most preventable cancers, yet it remains a leading
@@ -316,7 +318,8 @@ docker compose down
 | | |
 |---|---|
 | **Now** | one Docker container on one Linux server, inside a local network |
-| **Address** | `http://localhost:8000` on that machine; there is no public website |
+| **Address** | `http://localhost:8000` on that machine; not reachable from the internet |
+| **Website** | [an interactive version](https://hash123shaikh.github.io/cervical-cancer-ml-pipeline/) on GitHub Pages; the same models run in the visitor's browser, without this server |
 | **Restarts** | by itself after a crash or reboot (`restart: unless-stopped`) |
 | **Health** | Docker calls `/health` every 30 seconds |
 | **Kept between restarts** | `data/`, `models/`, `logs/` and `reports/`, in the project folder |
@@ -475,10 +478,11 @@ Tests cover:
 - `test_preprocessing.py` — `"?"` replacement, NaN-free output, stats reuse, age_group validity
 - `test_clustering.py` — group summary, valid strata, recall months per stratum
 - `test_faults.py` — one test for each fault found by running the service
+- `test_web.py` — the website gives the same scores, reasons and advice as Python, for all 858 patients and 1,000 invented ones
 - `test_api.py` — health check, validation errors, batch predict count; model-dependent tests auto-skip if no model
 
 > [!NOTE]
-> Without a trained model, 33 tests pass and 2 are skipped; with one, all 35 run. Tests of the database and the models write only to temporary folders.
+> Without a trained model, 33 tests pass and 4 are skipped; with one, and Node.js for the website test, all 37 run. Tests of the database and the models write only to temporary folders.
 
 ---
 
@@ -552,15 +556,18 @@ cervical-cancer-ml/
 │   ├── initial_train.py           # Bootstrap: ingest reference → train → save
 │   ├── run_pipeline.py            # Manual pipeline trigger
 │   ├── evaluate.py                # Checks the reported score and the drift alarm
-│   └── draw_figures.py            # Draws the pictures of this page
+│   ├── draw_figures.py            # Draws the pictures of this page
+│   └── export_web.py              # Writes the models and the history for the website
 │
 ├── tests/
 │   ├── test_ingestion.py
 │   ├── test_preprocessing.py
 │   ├── test_clustering.py
 │   ├── test_faults.py
+│   ├── test_web.py
 │   └── test_api.py
 │
+├── web/                           # The website: page, model in JavaScript, exported numbers
 ├── docs/results/                  # evaluation.json, service_history.csv, replay_after_fixes.csv
 ├── assets/                        # Pictures, and the credits of the drawings
 │

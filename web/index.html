@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Cervical screening: two models, one recommendation</title>
+<meta name="description" content="Change the facts of an invented patient and watch two models agree on when to screen again. Then see how 43 days of running showed that the score was too good.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='8' fill='%23007083'/%3E%3Ccircle cx='21' cy='16' r='8' fill='none' stroke='%237440ad' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#try">Skip to the patient</a>
+<header class="top">
+  <strong>Cervical screening pipeline</strong>
+  <nav aria-label="Sections">
+    <a href="#try">Try a patient</a><a href="#models">Two models</a><a href="#days">43 days</a><a href="#fixes">The fixes</a>
+    <a href="https://github.com/hash123shaikh/cervical-cancer-ml-pipeline">Code on GitHub</a>
+  </nav>
+  <button id="theme" type="button">Dark</button>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <h1>How soon should this patient be screened again?</h1>
+    <p class="lead">Two models look at the same patient. One scores the person, the other finds the group the person belongs to. The more urgent answer wins. Change the facts and watch the advice change.</p>
+  </div>
+  <img src="visit.png" alt="Drawing of a doctor talking with a patient" width="230">
+</section>
+
+<section id="try" aria-labelledby="try-title">
+  <h2 id="try-title">Try a patient</h2>
+  <p class="note"><strong>This shows how the system works. It is not medical advice.</strong> Its AUC is 0.60, a little better than a coin toss (0.50). If you have a question about your own health, please ask a doctor.</p>
+  <div class="tool">
+    <form id="facts" autocomplete="off">
+      <div class="examples" role="group" aria-label="Invented patients to start from"><span>Start from an invented patient:</span></div>
+      <div id="fields"></div>
+      <details><summary>More facts: infections and earlier diagnoses</summary><div id="more" class="switches"></div></details>
+      <p class="soft small">What you enter stays in your browser. Facts not asked here take the typical value of the 600 patients the model learned from.</p>
+      <p id="mini" aria-hidden="true"></p>
+    </form>
+    <div id="result">
+      <p class="soft">The recommendation</p>
+      <p id="advice" aria-live="polite">Loading the models</p>
+      <p id="why"></p>
+      <h3>Model score</h3>
+      <div id="gauge"></div>
+      <p class="soft small">A score for ranking patients, not a true chance: the model gives extra weight to the rare positive biopsies, which pushes scores up.</p>
+      <h3>The five strongest reasons</h3>
+      <div id="reasons"></div>
+      <p class="key small"><span class="up">raises the score</span><span class="down">lowers the score</span></p>
+      <p class="soft small">These are SHAP values. They explain the model, not the disease: a fact that raises the score does not cause cancer.</p>
+    </div>
+  </div>
+</section>
+
+<section id="models" aria-labelledby="models-title">
+  <h2 id="models-title">Two models, one answer</h2>
+  <p class="lead">For the patient above, right now:</p>
+  <div id="fusion"></div>
+</section>
+
+<section id="days" aria-labelledby="days-title">
+  <h2 id="days-title">43 days of running, and a score that was too good</h2>
+  <p class="lead">The service ran every morning from 16 November to 28 December 2026 and took in 15 more rows each day. After day 18 there were no new patients left, so the same ones came back. Move through the days.</p>
+  <div class="day"><button id="play" type="button">Play</button><label for="day">Day <output id="day-number">43</output></label><input id="day" type="range" min="1" max="43" value="43"></div>
+  <p id="day-text" aria-live="polite"></p>
+  <figure id="score-chart"></figure>
+  <p class="soft small">AUC says how well a score ranks patients: 0.5 is a coin toss, 1 is perfect. A dot is a day on which XGBoost was retrained and tested again.</p>
+</section>
+
+<section id="fixes" aria-labelledby="fixes-title">
+  <h2 id="fixes-title">The alarm that never stopped, before and after the fix</h2>
+  <p class="lead">Each day the service asks whether the patients have changed. More than 15% of the features changed means an alarm.</p>
+  <div class="choice" role="group" aria-label="Version of the code">
+    <button type="button" data-version="before" aria-pressed="true">Before the fixes</button><button type="button" data-version="after" aria-pressed="false">After the fixes</button>
+  </div>
+  <p id="drift-text" aria-live="polite"></p>
+  <figure id="drift-chart"></figure>
+  <details><summary>Show the daily numbers as a table</summary><div id="table" class="scroll"></div></details>
+</section>
+</main>
+<footer>
+  <p>By Hasan Shaikh. Data: Cervical Cancer (Risk Factors), Hospital Universitario de Caracas, <a href="https://doi.org/10.24432/C5Z310">UCI Machine Learning Repository</a>, CC BY 4.0. The website holds the trained models and daily totals, no patient records.</p>
+  <p>Drawing: DBCLS, CC BY 4.0, via <a href="https://bioicons.com">Bioicons</a>, made smaller. <a href="https://github.com/hash123shaikh/cervical-cancer-ml-pipeline#what-43-days-of-running-showed">Read the full story</a>.</p>
+</footer>
+</body>
+</html>
