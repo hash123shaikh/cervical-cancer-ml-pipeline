@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="404" viewBox="0 0 880 404" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" role="img" aria-labelledby="t d">
+<title id="t">The planned extension to TCGA-CESC, not built yet</title>
+<desc id="d">Ten steps. New: get records from the Genomic Data Commons, save clinical data, define 3-year survival, choose features. Changed: features. Unchanged: store, clean, XGBoost and SHAP, drift check, web service.</desc>
+<rect x="0.0" y="0.0" width="880.0" height="404.0" fill="#0d1117" stroke="none" stroke-width="2"/>
+<text x="12.0" y="30.0" font-size="20" font-weight="700" text-anchor="start" fill="#e6edf3">Planned, not built yet</text>
+<circle cx="470.0" cy="24.0" r="10" fill="#3fb8cf" stroke="#3fb8cf" stroke-width="2"/>
+<text x="488.0" y="29.0" font-size="15" font-weight="400" text-anchor="start" fill="#e6edf3">as it is today</text>
+<circle cx="610.0" cy="24.0" r="10" fill="#0d1117" stroke="#e3b341" stroke-width="2"/>
+<path d="M610 14a10 10 0 0 0 0 20z" fill="#e3b341"/>
+<text x="628.0" y="29.0" font-size="15" font-weight="400" text-anchor="start" fill="#e6edf3">needs changes</text>
+<circle cx="750.0" cy="24.0" r="10" fill="#0d1117" stroke="#b794f0" stroke-width="2"/>
+<text x="768.0" y="29.0" font-size="15" font-weight="400" text-anchor="start" fill="#e6edf3">new</text>
+<circle cx="88.0" cy="94.0" r="10" fill="#0d1117" stroke="#b794f0" stroke-width="2"/>
+<text x="88.0" y="132.0" font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3">Get records</text>
+<text x="88.0" y="153.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">Genomic Data</text>
+<text x="88.0" y="172.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">Commons</text>
+<polyline points="110.0,94.0 235.0,94.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="242.0,94.0 231.0,99.5 231.0,88.5" fill="#a5adb7"/>
+<circle cx="264.0" cy="94.0" r="10" fill="#0d1117" stroke="#b794f0" stroke-width="2"/>
+<text x="264.0" y="132.0" font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3">Clinical table</text>
+<text x="264.0" y="153.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">age, FIGO stage,</text>
+<text x="264.0" y="172.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">treatment</text>
+<polyline points="286.0,94.0 411.0,94.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="418.0,94.0 407.0,99.5 407.0,88.5" fill="#a5adb7"/>
+<circle cx="440.0" cy="94.0" r="10" fill="#0d1117" stroke="#b794f0" stroke-width="2"/>
+<text x="440.0" y="132.0" font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3">Define outcome</text>
+<text x="440.0" y="153.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">alive at 3 years,</text>
+<text x="440.0" y="172.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">if followed that long</text>
+<polyline points="462.0,94.0 587.0,94.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="594.0,94.0 583.0,99.5 583.0,88.5" fill="#a5adb7"/>
+<circle cx="616.0" cy="94.0" r="10" fill="#3fb8cf" stroke="#3fb8cf" stroke-width="2"/>
+<text x="616.0" y="132.0" font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3">Store</text>
+<text x="616.0" y="153.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">SQLite</text>
+<text x="616.0" y="172.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7"></text>
+<polyline points="638.0,94.0 763.0,94.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="770.0,94.0 759.0,99.5 759.0,88.5" fill="#a5adb7"/>
+<circle cx="792.0" cy="94.0" r="10" fill="#3fb8cf" stroke="#3fb8cf" stroke-width="2"/>
+<text x="792.0" y="132.0" font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3">Clean</text>
+<text x="792.0" y="153.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">gaps and</text>
+<text x="792.0" y="172.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">extreme values</text>
+<circle cx="88.0" cy="258.0" r="10" fill="#0d1117" stroke="#e3b341" stroke-width="2"/>
+<path d="M88 248a10 10 0 0 0 0 20z" fill="#e3b341"/>
+<text x="88.0" y="296.0" font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3">Features</text>
+<text x="88.0" y="317.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">stage in order,</text>
+<text x="88.0" y="336.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">HPV, age group</text>
+<polyline points="110.0,258.0 235.0,258.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="242.0,258.0 231.0,263.5 231.0,252.5" fill="#a5adb7"/>
+<circle cx="264.0" cy="258.0" r="10" fill="#0d1117" stroke="#b794f0" stroke-width="2"/>
+<text x="264.0" y="296.0" font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3">Choose features</text>
+<text x="264.0" y="317.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">genetic algorithm,</text>
+<text x="264.0" y="336.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">inside each fold</text>
+<polyline points="286.0,258.0 411.0,258.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="418.0,258.0 407.0,263.5 407.0,252.5" fill="#a5adb7"/>
+<circle cx="440.0" cy="258.0" r="10" fill="#3fb8cf" stroke="#3fb8cf" stroke-width="2"/>
+<text x="440.0" y="296.0" font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3">Model</text>
+<text x="440.0" y="317.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">XGBoost</text>
+<text x="440.0" y="336.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">and SHAP</text>
+<polyline points="462.0,258.0 587.0,258.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="594.0,258.0 583.0,263.5 583.0,252.5" fill="#a5adb7"/>
+<circle cx="616.0" cy="258.0" r="10" fill="#3fb8cf" stroke="#3fb8cf" stroke-width="2"/>
+<text x="616.0" y="296.0" font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3">Drift check</text>
+<text x="616.0" y="317.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">Evidently</text>
+<text x="616.0" y="336.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7"></text>
+<polyline points="638.0,258.0 763.0,258.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="770.0,258.0 759.0,263.5 759.0,252.5" fill="#a5adb7"/>
+<circle cx="792.0" cy="258.0" r="10" fill="#3fb8cf" stroke="#3fb8cf" stroke-width="2"/>
+<text x="792.0" y="296.0" font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3">Web service</text>
+<text x="792.0" y="317.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7">FastAPI</text>
+<text x="792.0" y="336.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#a5adb7"></text>
+<polyline points="792.0,184.0 792.0,210.0 88.0,210.0 88.0,233.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="88.0,240.0 82.5,229.0 93.5,229.0" fill="#a5adb7"/>
+<text x="12.0" y="386.0" font-size="15" font-weight="400" text-anchor="start" fill="#a5adb7">Follow-up matters: a patient alive after one year cannot be counted as a 3-year survivor.</text>
+</svg>

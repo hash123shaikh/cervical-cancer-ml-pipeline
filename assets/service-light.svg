@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="700" viewBox="0 0 880 700" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" role="img" aria-labelledby="t d">
+<title id="t">What 43 days of running showed</title>
+<desc id="d">a, the reported AUC rises from 0.51 to 0.85 after patients begin to repeat on day 19; with each patient counted once it is 0.60. b, drift alarms on 4 of 34 days before the reference passes 1,000 rows and on all 9 days after.</desc>
+<rect x="0.0" y="0.0" width="880.0" height="700.0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="12.0" y="30.0" font-size="24" font-weight="700" text-anchor="start" fill="#1f2328">a</text>
+<text x="40.0" y="30.0" font-size="20" font-weight="700" text-anchor="start" fill="#1f2328">The reported score rose when patients began to repeat</text>
+<rect x="308.0" y="62.0" width="338.0" height="234.0" fill="#fdf0e3" stroke="none" stroke-width="2"/>
+<rect x="68" y="198.3" width="578" height="65.1" fill="#0b7285" fill-opacity=".14"/>
+<line x1="68.0" y1="229.6" x2="646.0" y2="229.6" stroke="#0b7285" stroke-width="2.5"/>
+<line x1="68.0" y1="296.0" x2="646.0" y2="296.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="60.0" y="279.0" font-size="14" font-weight="400" text-anchor="end" fill="#57606a">0.5</text>
+<line x1="64.0" y1="274.0" x2="68.0" y2="274.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="60.0" y="235.0" font-size="14" font-weight="400" text-anchor="end" fill="#57606a">0.6</text>
+<line x1="64.0" y1="230.0" x2="68.0" y2="230.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="60.0" y="191.0" font-size="14" font-weight="400" text-anchor="end" fill="#57606a">0.7</text>
+<line x1="64.0" y1="186.0" x2="68.0" y2="186.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="60.0" y="147.0" font-size="14" font-weight="400" text-anchor="end" fill="#57606a">0.8</text>
+<line x1="64.0" y1="142.0" x2="68.0" y2="142.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="60.0" y="103.0" font-size="14" font-weight="400" text-anchor="end" fill="#57606a">0.9</text>
+<line x1="64.0" y1="98.0" x2="68.0" y2="98.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="68.0" y="58.0" font-size="14" font-weight="400" text-anchor="end" fill="#57606a">AUC</text>
+<polyline points="114.0,270.6 194.0,265.0 274.0,239.1 514.0,162.8 527.3,148.2 540.7,147.5 554.0,134.1 567.3,152.0 580.7,132.8 594.0,145.8 607.3,138.9 620.7,129.3 634.0,119.4" fill="none" stroke="#b3261e" stroke-width="1.8"/>
+<circle cx="114.0" cy="270.6" r="5.5" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="194.0" cy="265.0" r="5.5" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="274.0" cy="239.1" r="5.5" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="514.0" cy="162.8" r="5.5" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="527.3" cy="148.2" r="5.5" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="540.7" cy="147.5" r="5.5" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="554.0" cy="134.1" r="5.5" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="567.3" cy="152.0" r="5.5" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="580.7" cy="132.8" r="5.5" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="594.0" cy="145.8" r="5.5" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="607.3" cy="138.9" r="5.5" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="620.7" cy="129.3" r="5.5" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="634.0" cy="119.4" r="5.5" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>
+<text x="316.0" y="82.0" font-size="14" font-weight="400" text-anchor="start" fill="#57606a">from day 19: the same patients again</text>
+<text x="662.0" y="121.4" font-size="17" font-weight="700" text-anchor="start" fill="#b3261e">0.85 reported</text>
+<text x="662.0" y="142.4" font-size="15" font-weight="400" text-anchor="start" fill="#1f2328">some patients are both</text>
+<text x="662.0" y="161.4" font-size="15" font-weight="400" text-anchor="start" fill="#1f2328">learned from and tested on</text>
+<text x="662.0" y="231.6" font-size="17" font-weight="700" text-anchor="start" fill="#0b7285">0.60 each patient once</text>
+<text x="662.0" y="252.6" font-size="15" font-weight="400" text-anchor="start" fill="#1f2328">95% interval 0.52 to 0.67</text>
+<text x="80.0" y="82.0" font-size="14" font-weight="400" text-anchor="start" fill="#57606a">one dot: one retraining</text>
+<line x1="74.0" y1="296.0" x2="74.0" y2="301.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="74.0" y="318.0" font-size="14" font-weight="400" text-anchor="middle" fill="#57606a">16 Nov</text>
+<line x1="194.0" y1="296.0" x2="194.0" y2="301.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="194.0" y="318.0" font-size="14" font-weight="400" text-anchor="middle" fill="#57606a">25 Nov</text>
+<line x1="327.3" y1="296.0" x2="327.3" y2="301.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="327.3" y="318.0" font-size="14" font-weight="400" text-anchor="middle" fill="#57606a">5 Dec</text>
+<line x1="460.7" y1="296.0" x2="460.7" y2="301.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="460.7" y="318.0" font-size="14" font-weight="400" text-anchor="middle" fill="#57606a">15 Dec</text>
+<line x1="634.0" y1="296.0" x2="634.0" y2="301.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="634.0" y="318.0" font-size="14" font-weight="400" text-anchor="middle" fill="#57606a">28 Dec</text>
+<text x="12.0" y="376.0" font-size="24" font-weight="700" text-anchor="start" fill="#1f2328">b</text>
+<text x="40.0" y="376.0" font-size="20" font-weight="700" text-anchor="start" fill="#1f2328">The drift alarm stuck when the reference passed 1,000 rows</text>
+<rect x="521.3" y="400.0" width="124.7" height="220.0" fill="#fdf0e3" stroke="none" stroke-width="2"/>
+<rect x="69.5" y="596.8" width="9.0" height="23.2" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="82.8" y="604.5" width="9.0" height="15.5" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="96.2" y="604.5" width="9.0" height="15.5" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="109.5" y="565.9" width="9.0" height="54.1" fill="#b3261e" stroke="none" stroke-width="2"/>
+<rect x="122.8" y="581.4" width="9.0" height="38.6" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="136.2" y="596.8" width="9.0" height="23.2" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="149.5" y="612.3" width="9.0" height="7.7" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="162.8" y="612.3" width="9.0" height="7.7" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="176.2" y="612.3" width="9.0" height="7.7" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="189.5" y="573.7" width="9.0" height="46.3" fill="#b3261e" stroke="none" stroke-width="2"/>
+<rect x="202.8" y="612.3" width="9.0" height="7.7" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="216.2" y="589.1" width="9.0" height="30.9" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="229.5" y="604.5" width="9.0" height="15.5" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="242.8" y="596.8" width="9.0" height="23.2" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="256.2" y="612.3" width="9.0" height="7.7" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="269.5" y="573.7" width="9.0" height="46.3" fill="#b3261e" stroke="none" stroke-width="2"/>
+<rect x="282.8" y="612.3" width="9.0" height="7.7" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="296.2" y="618.9" width="9.0" height="1.1" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="309.5" y="612.3" width="9.0" height="7.7" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="322.8" y="618.9" width="9.0" height="1.1" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="336.2" y="618.9" width="9.0" height="1.1" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="349.5" y="596.8" width="9.0" height="23.2" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="362.8" y="589.1" width="9.0" height="30.9" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="376.2" y="604.5" width="9.0" height="15.5" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="389.5" y="618.9" width="9.0" height="1.1" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="402.8" y="618.9" width="9.0" height="1.1" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="416.2" y="612.3" width="9.0" height="7.7" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="429.5" y="581.4" width="9.0" height="38.6" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="442.8" y="612.3" width="9.0" height="7.7" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="456.2" y="596.8" width="9.0" height="23.2" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="469.5" y="618.9" width="9.0" height="1.1" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="482.8" y="604.5" width="9.0" height="15.5" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="496.2" y="612.3" width="9.0" height="7.7" fill="#57606a" stroke="none" stroke-width="2"/>
+<rect x="509.5" y="573.7" width="9.0" height="46.3" fill="#b3261e" stroke="none" stroke-width="2"/>
+<rect x="522.8" y="488.7" width="9.0" height="131.3" fill="#b3261e" stroke="none" stroke-width="2"/>
+<rect x="536.2" y="442.4" width="9.0" height="177.6" fill="#b3261e" stroke="none" stroke-width="2"/>
+<rect x="549.5" y="496.5" width="9.0" height="123.5" fill="#b3261e" stroke="none" stroke-width="2"/>
+<rect x="562.8" y="473.3" width="9.0" height="146.7" fill="#b3261e" stroke="none" stroke-width="2"/>
+<rect x="576.2" y="465.6" width="9.0" height="154.4" fill="#b3261e" stroke="none" stroke-width="2"/>
+<rect x="589.5" y="504.2" width="9.0" height="115.8" fill="#b3261e" stroke="none" stroke-width="2"/>
+<rect x="602.8" y="504.2" width="9.0" height="115.8" fill="#b3261e" stroke="none" stroke-width="2"/>
+<rect x="616.2" y="488.7" width="9.0" height="131.3" fill="#b3261e" stroke="none" stroke-width="2"/>
+<rect x="629.5" y="488.7" width="9.0" height="131.3" fill="#b3261e" stroke="none" stroke-width="2"/>
+<line x1="68.0" y1="577.1" x2="646.0" y2="577.1" stroke="#1f2328" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="68.0" y1="620.0" x2="646.0" y2="620.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="60.0" y="625.0" font-size="14" font-weight="400" text-anchor="end" fill="#57606a">0%</text>
+<line x1="64.0" y1="620.0" x2="68.0" y2="620.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="60.0" y="567.9" font-size="14" font-weight="400" text-anchor="end" fill="#57606a">20%</text>
+<line x1="64.0" y1="562.9" x2="68.0" y2="562.9" stroke="#57606a" stroke-width="1.5"/>
+<text x="60.0" y="510.7" font-size="14" font-weight="400" text-anchor="end" fill="#57606a">40%</text>
+<line x1="64.0" y1="505.7" x2="68.0" y2="505.7" stroke="#57606a" stroke-width="1.5"/>
+<text x="60.0" y="453.6" font-size="14" font-weight="400" text-anchor="end" fill="#57606a">60%</text>
+<line x1="64.0" y1="448.6" x2="68.0" y2="448.6" stroke="#57606a" stroke-width="1.5"/>
+<text x="300.7" y="569.1" font-size="14" font-weight="400" text-anchor="start" fill="#1f2328">alarm above 15% of features</text>
+<line x1="74.0" y1="620.0" x2="74.0" y2="625.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="74.0" y="642.0" font-size="14" font-weight="400" text-anchor="middle" fill="#57606a">16 Nov</text>
+<line x1="194.0" y1="620.0" x2="194.0" y2="625.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="194.0" y="642.0" font-size="14" font-weight="400" text-anchor="middle" fill="#57606a">25 Nov</text>
+<line x1="327.3" y1="620.0" x2="327.3" y2="625.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="327.3" y="642.0" font-size="14" font-weight="400" text-anchor="middle" fill="#57606a">5 Dec</text>
+<line x1="460.7" y1="620.0" x2="460.7" y2="625.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="460.7" y="642.0" font-size="14" font-weight="400" text-anchor="middle" fill="#57606a">15 Dec</text>
+<line x1="634.0" y1="620.0" x2="634.0" y2="625.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="634.0" y="642.0" font-size="14" font-weight="400" text-anchor="middle" fill="#57606a">28 Dec</text>
+<text x="662.0" y="436.0" font-size="17" font-weight="700" text-anchor="start" fill="#b3261e">9 of 9 days: alarm</text>
+<text x="662.0" y="459.0" font-size="15" font-weight="400" text-anchor="start" fill="#1f2328">Above 1,000 rows the tool</text>
+<text x="662.0" y="478.0" font-size="15" font-weight="400" text-anchor="start" fill="#1f2328">switches to another test.</text>
+<text x="662.0" y="497.0" font-size="15" font-weight="400" text-anchor="start" fill="#1f2328">It then calls almost any</text>
+<text x="662.0" y="516.0" font-size="15" font-weight="400" text-anchor="start" fill="#1f2328">group of 15 “changed”.</text>
+<text x="662.0" y="556.0" font-size="17" font-weight="700" text-anchor="start" fill="#1f2328">4 of 34 days: alarm</text>
+<text x="662.0" y="579.0" font-size="15" font-weight="400" text-anchor="start" fill="#1f2328">before the switch</text>
+<text x="12.0" y="676.0" font-size="15" font-weight="400" text-anchor="start" fill="#57606a">Our check with patients who had not changed: 0 false alarms in 40 at 1,000 rows, 40 in 40 at 1,001 rows.</text>
+</svg>

@@ -1,0 +1,47 @@
+{
+  "data": {
+    "patients": 858,
+    "positive": 55,
+    "repeated_rows_in_source": 23,
+    "columns_with_gaps": 26,
+    "most_missing": 0.917
+  },
+  "each_patient_once": {
+    "auc": 0.601,
+    "interval": [
+      0.524,
+      0.672
+    ],
+    "average_precision": 0.128,
+    "repeats": 10
+  },
+  "first_600_then_later_patients": {
+    "auc": 0.628,
+    "interval": [
+      0.49,
+      0.764
+    ],
+    "patients": 258,
+    "positive": 19
+  },
+  "service_rows": {
+    "rows": 1221,
+    "patients": 858,
+    "auc_as_the_service_tests": 0.855,
+    "auc_same_patient_kept_together": 0.636
+  },
+  "drift_check_on_unchanged_patients": [
+    {
+      "reference_rows": 1000,
+      "batches": 40,
+      "alarms": 0,
+      "mean_share_drifted": 0.031
+    },
+    {
+      "reference_rows": 1001,
+      "batches": 40,
+      "alarms": 40,
+      "mean_share_drifted": 0.472
+    }
+  ]
+}

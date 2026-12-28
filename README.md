@@ -11,8 +11,8 @@ can safely return to routine 3-year screening.
 This system addresses that challenge by building a production-oriented ML pipeline
 that combines two complementary approaches:
 
-- **Supervised learning (XGBoost)** — predicts each individual patient's cancer
-  probability from clinical risk factors, with SHAP attributions explaining which
+- **Supervised learning (XGBoost)** — predicts each patient's chance of a
+  positive biopsy from clinical risk factors, with SHAP attributions explaining which
   features drive the prediction
 - **Unsupervised learning (K-means)** — stratifies the full patient population
   into risk groups, mirroring how national screening programmes define recall
@@ -27,6 +27,19 @@ only component that changes when moving from the UCI demo dataset to a national
 registry such as Sweden's NKCK (NKCx), with HPV genotyping, longitudinal
 screening history, and population-scale registry linkage.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/opening-dark.svg">
+  <img src="assets/opening-light.svg" width="100%" alt="Six steps. 1, women attend screening: 858 patients, 55 positive biopsies. 2, answers become 32 numbers, and 26 of them have gaps. 3, XGBoost estimates the chance of a positive biopsy and K-means finds the closest group. 4, the more urgent view sets the recall: 3 years, 12 months or referral now. 5, the service runs every day: 43 daily runs, none failed. 6, it reports an AUC of 0.85, but 0.60 when each patient is counted once.">
+</picture>
+
+<sub>Drawings: DBCLS (CC BY 4.0), Simon Dürr and OpenClipart (CC0), via [Bioicons](https://bioicons.com). [Credits](assets/drawings/README.md).</sub>
+
+> [!IMPORTANT]
+> **What we learned by running it.** The service did its job: 43 daily runs, none failed. The model is a different story.
+> The service reports an AUC of 0.85, but only because its demo data had started to repeat. **With each patient counted
+> once, the AUC is 0.60** (95% interval 0.52 to 0.67), a little better than a coin toss. [The full story](#what-43-days-of-running-showed) is
+> the most useful result of this project.
+
 ---
 
 ## Run in one command
@@ -34,10 +47,11 @@ screening history, and population-scale registry linkage.
 ```bash
 git clone https://github.com/hash123shaikh/cervical-cancer-ml-pipeline.git
 cd cervical-cancer-ml-pipeline
+cp .env.example .env
 docker compose up
 ```
 
-That is all. Docker will:
+That is all (the `cp` line is needed only once). Docker will:
 1. Install all dependencies automatically
 2. Download the UCI dataset
 3. Train the model and risk stratifier
@@ -70,20 +84,21 @@ That is all. Docker will:
 
 ### Dataset
 
-The **UCI Cervical Cancer (Risk Factors) dataset** (Fernandes et al., 2017,
-Hospital Geral de Santo António, Porto) was chosen because it directly reflects
-a real clinical screening context: heterogeneous tabular features, substantial
-missingness (~30% in some columns), a low positive rate (~6%), and
-multiple screening test outcomes — characteristics shared with national
+The **UCI Cervical Cancer (Risk Factors) dataset** (Fernandes et al., 2017), collected at the
+Hospital Universitario de Caracas, Venezuela, was chosen because it directly reflects
+a real clinical screening context: mixed kinds of data, many missing answers,
+few positive cases, and several screening tests — characteristics shared with national
 registry-scale screening data.
 
-- **858 patients**, 36 features (demographic, behavioural, STD history, screening test results)
-- **Target**: `Biopsy` (binary, gold-standard diagnostic label)
-- **Positive rate**: ~6% (clinically realistic class imbalance)
-- **Missing values**: encoded as `"?"` (UCI convention)
-- **Screening test results**: `Hinselmann`, `Schiller`, `Citology` — each
-  representing a different screening modality, analogous to HPV genotyping +
-  cytology in a national programme
+| | |
+|---|---|
+| **Patients** | 858 (23 rows are exact copies of another row in the source file) |
+| **Columns** | 36: 32 facts used by the models and 4 test results |
+| **Facts** | age, pregnancies, smoking, contraception, sexually transmitted diseases, earlier diagnoses |
+| **Target** | `Biopsy`: 55 positive (6.4%) |
+| **Other tests** | `Hinselmann`, `Schiller`, `Citology`: kept out of the model, because they are results of the same visit |
+| **Missing answers** | written as `"?"`; 26 of the 32 facts have gaps, many of about 12%, and 92% for the time since a first or last STD diagnosis |
+| **Licence** | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 ### Two-branch ML design
 
@@ -92,13 +107,45 @@ mirroring the design of a real risk-based screening programme:
 
 | Branch | Method | Question answered |
 |---|---|---|
-| **Supervised** | XGBoost | What is THIS patient's individual cancer probability? |
+| **Supervised** | XGBoost | What is THIS patient's chance of a positive biopsy? |
 | **Unsupervised** | K-means | Which risk stratum does this patient belong to in the POPULATION? |
 | **Combined** | Integration logic | What is the recommended screening interval? |
 
 The two outputs are fused in the `/screening-recommendation` endpoint to produce
 a policy-level output: routine recall (3 years), early recall (12 months), or
 immediate colposcopy referral.
+
+### What 43 days of running showed
+
+The service has been running in Docker on one server. Each morning it takes in 15 more rows of the dataset, as if a
+clinic had sent them. We read its log from 16 November to 28 December 2026.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/service-dark.svg">
+  <img src="assets/service-light.svg" width="100%" alt="Two charts over 43 days. a, the reported AUC rises from 0.51 to 0.85 after patients begin to repeat on day 19; with each patient counted once it is 0.60, interval 0.52 to 0.67. b, drift alarms on 4 of 34 days before the reference passes 1,000 rows, and on 9 of 9 days after.">
+</picture>
+
+**The score that was too good.** The dataset has 858 patients. On day 19 the stream ran out and started again, so the same
+patients came back. From then on, one patient could be in the training part and in the test part at the same time. The
+model recognised them, and the reported score climbed.
+
+| How the model is tested | AUC | 95% interval |
+|---|---|---|
+| As the service does it, on 1,221 rows with repeats | 0.85 | |
+| The same rows, but each patient's copies kept together | 0.64 | |
+| **Each of the 858 patients once** (5-fold, 10 repeats) | **0.60** | 0.52 to 0.67 |
+| Trained on the first 600, tested on the 258 who came later | 0.63 | 0.49 to 0.76 |
+
+**The alarm that never stopped.** Up to 1,000 reference rows, Evidently uses one kind of statistical test; above that,
+another. The second kind is not suited to batches of 15. We gave it patients who had not changed at all: 0 false alarms in 40
+with 1,000 reference rows, 40 in 40 with 1,001. So the daily retraining since 20 December is a reaction to the tool, not to the patients.
+
+**The groups say something, but little.** With all 858 patients in, K-means formed two groups. A positive biopsy was found in 14.1% of the
+smaller group (78 patients) and in 5.6% of the larger one (780).
+
+> [!TIP]
+> Check it yourself: `python scripts/evaluate.py` takes about a minute. Numbers: [`evaluation.json`](docs/results/evaluation.json)
+> and, day by day, [`service_history.csv`](docs/results/service_history.csv).
 
 ### What this system demonstrates
 
@@ -118,7 +165,10 @@ immediate colposcopy referral.
 
 ## 2. Architecture
 
-![System Architecture](assets/architecture_main.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workflow-dark.svg">
+  <img src="assets/workflow-light.svg" width="100%" alt="Two workflows. a, every day at 06:00 UTC: new rows, store, clean, features, compare with the reference. If more than 15% of the features changed, XGBoost is retrained; K-means is refitted every day; models and reports are saved. b, for one patient: XGBoost gives a chance and its reasons, K-means gives the group, and the more urgent of the two sets the recall.">
+</picture>
 
 ---
 
@@ -169,7 +219,7 @@ The supervised and unsupervised branches answer fundamentally different question
 
 | Branch | Question | Output |
 |---|---|---|
-| XGBoost (supervised) | What is this individual's cancer probability? | 0.0 – 1.0 continuous score |
+| XGBoost (supervised) | What is this individual's chance of a positive biopsy? | 0.0 – 1.0 continuous score |
 | K-means (unsupervised) | Which population risk group does this patient belong to? | low / moderate / high stratum |
 | Combined | What should we do? | Screening interval + action |
 
@@ -182,7 +232,10 @@ The two are deliberately kept separate in the codebase (`src/training/` vs `src/
 - **Assignability**: New patients are assigned to a stratum with a single distance computation. No retraining is needed.
 - **Precedent**: K-means-based risk stratification is established in population health literature (e.g., ACG patient risk groups, Johns Hopkins ACG system).
 
-k is selected automatically using silhouette score across k=2..5, defaulting to k=3 to preserve the clinically natural three-tier structure (routine / early / urgent).
+k is selected automatically using silhouette score across k=2..5.
+
+> [!NOTE]
+> On all 43 days the data chose **two** groups, low and high. So a 12-month recall comes only from the XGBoost score, not from K-means.
 
 ### 3.6 In-process scheduler (APScheduler)
 
@@ -203,7 +256,10 @@ with the same `run_pipeline_cycle()` function becoming an Airflow task.
 git clone https://github.com/hash123shaikh/cervical-cancer-ml-pipeline.git
 cd cervical-cancer-ml-pipeline
 
-# 2. Start everything
+# 2. Create the settings file (first time only)
+cp .env.example .env
+
+# 3. Start everything
 docker compose up
 ```
 
@@ -212,8 +268,8 @@ docker compose up
 > then log out and back in.
 
 **What happens automatically on first run:**
-- Docker builds the image and installs all 15 pinned dependencies
-- Downloads the UCI Cervical Cancer dataset (~150 KB)
+- Docker builds the image and installs all 16 pinned dependencies
+- Downloads the UCI Cervical Cancer dataset (~100 KB)
 - Trains XGBoost model with 5-fold cross-validation
 - Fits K-means risk stratifier with silhouette-optimised k
 - Starts FastAPI server with background daily scheduler
@@ -249,6 +305,20 @@ docker compose down
 ```
 
 ---
+
+### Where it runs
+
+| | |
+|---|---|
+| **Now** | one Docker container on one Linux server, inside a local network |
+| **Address** | `http://localhost:8000` on that machine; there is no public website |
+| **Restarts** | by itself after a crash or reboot (`restart: unless-stopped`) |
+| **Health** | Docker calls `/health` every 30 seconds |
+| **Kept between restarts** | `data/`, `models/`, `logs/` and `reports/`, in the project folder |
+
+> [!WARNING]
+> The service has no login, and port 8000 is open to the whole local network. To keep it to your own computer, write
+> `"127.0.0.1:8000:8000"` under `ports` in `docker-compose.yml`. Do not put real patient data into it.
 
 ### Option B — Local Python (for development)
 
@@ -289,35 +359,46 @@ Full interactive docs: **http://localhost:8000/docs** (Swagger UI)
 
 ### Prediction request / response
 
+An invented patient, answered by a fresh installation (trained on the first 600 patients):
+
 ```bash
 curl -X POST http://localhost:8000/predict \
   -H "Content-Type: application/json" \
   -d '{
-    "age": 29,
+    "age": 50,
+    "num_sexual_partners": 2,
+    "first_sexual_intercourse": 17,
+    "num_of_pregnancies": 3,
     "smokes": 1,
-    "smokes_years": 6,
-    "stds_hpv": 1,
+    "smokes_years": 13,
+    "smokes_packs_year": 6.5,
     "hormonal_contraceptives": 1,
-    "num_sexual_partners": 5
+    "hormonal_contraceptives_years": 11,
+    "stds_time_first_diagnosis": 4,
+    "stds_time_last_diagnosis": 3
   }'
 ```
 
 ```json
 {
   "prediction":  1,
-  "probability": 0.7231,
+  "probability": 0.9289,
   "risk_level":  "high",
   "top_features": [
-    {"feature": "stds_hpv",    "shap_value":  0.42310},
-    {"feature": "stds_total",  "shap_value":  0.31204},
-    {"feature": "age_group",   "shap_value": -0.11008},
-    {"feature": "is_smoker",   "shap_value":  0.08843},
-    {"feature": "smokes_years","shap_value":  0.06102}
+    {"feature": "hormonal_contraceptives_years", "shap_value": 1.01541},
+    {"feature": "smokes_packs_year",             "shap_value": 0.46439},
+    {"feature": "first_sexual_intercourse",      "shap_value": 0.3959},
+    {"feature": "num_of_pregnancies",            "shap_value": 0.30258},
+    {"feature": "smokes_years",                  "shap_value": 0.28445}
   ]
 }
 ```
 
-Risk tiers: `low` (< 30%) · `moderate` (30–60%) · `high` (> 60%)
+> [!CAUTION]
+> `probability` is a ranking score, not a true chance: the model gives extra weight to the rare positive cases, which pushes
+> all values up. Send every fact you know: a fact left out is counted as 0, not as "unknown".
+
+Risk tiers: `low` (< 30%) · `moderate` (30% to under 60%) · `high` (60% or more)
 
 ---
 
@@ -325,13 +406,13 @@ Risk tiers: `low` (< 30%) · `moderate` (30–60%) · `high` (> 60%)
 
 ### Detection
 
-Each daily batch is compared against the reference distribution (first 600 rows)
-using **Evidently AI's DataDriftPreset**:
+Each daily batch is compared against the reference distribution (the first 600 rows; after a
+retraining, all rows held at that time) using **Evidently AI's DataDriftPreset**. Evidently picks the test by the size of the reference:
 
-- **Wasserstein distance** for continuous features (age, smokes_years, …)
-- **Jensen-Shannon divergence** for binary features (stds flags, iud, …)
-
-These are distribution-free tests — no normality assumption required.
+| Reference | Continuous features (age, smokes_years, …) | Binary features (stds flags, iud, …) |
+|---|---|---|
+| up to 1,000 rows | Kolmogorov-Smirnov test | Z-test, chi-square test |
+| over 1,000 rows | Wasserstein distance | Jensen-Shannon distance |
 
 ### Decision rule
 
@@ -349,6 +430,17 @@ from sampling variance rather than real distribution change.
 3. New reference statistics updated with the current distribution
 
 ### Acknowledged limitations
+
+Found by running the service, and not fixed in the code yet:
+
+| What happens | Effect | What would fix it |
+|---|---|---|
+| The demo stream starts again after the last patient | the reported AUC is too high | stop at the end, or keep each patient's rows in one fold |
+| The drift test changes above 1,000 reference rows | an alarm and a retraining every day | choose one test and compare at least a week of patients |
+| The web service loads XGBoost once and keeps it | a retrained model is used only after a restart | reload the model after training |
+| `drifted_columns` in `/drift/status` is always empty | the names are only in the HTML report | read them from the second part of Evidently's result |
+
+By design:
 
 - We monitor **covariate shift** (feature distributions), not **concept drift**
   (label distribution). A complete production system would additionally track:
@@ -374,7 +466,12 @@ pytest tests/test_preprocessing.py -v
 Tests cover:
 - `test_ingestion.py` — DB init idempotency, ingest/retrieve, empty batch, history
 - `test_preprocessing.py` — `"?"` replacement, NaN-free output, stats reuse, age_group validity
+- `test_clustering.py` — group summary, valid strata, recall months per stratum
 - `test_api.py` — health check, validation errors, batch predict count; model-dependent tests auto-skip if no model
+
+> [!NOTE]
+> Without a trained model: 25 of 29 tests pass and 2 are skipped. Two more (`test_batch_history` and
+> `test_get_stratum_summary_before_fit_returns_message`) pass alone but fail in a full run, because the tests share one temporary folder.
 
 ---
 
@@ -390,6 +487,7 @@ src/
 ├── preprocessing/← How raw data is cleaned (stateful: saves imputation stats)
 ├── features/     ← How domain knowledge is encoded (pure transformation)
 ├── training/     ← How models are fitted and saved (input: DataFrame, output: artefacts)
+├── clustering/   ← How patients are grouped into risk strata (K-means)
 ├── inference/    ← How predictions are generated (lazy loads model, stateless per call)
 ├── drift/        ← How distribution shift is detected (reads reference, writes reports)
 ├── serving/      ← How predictions are exposed (HTTP layer only, no business logic)
@@ -431,6 +529,8 @@ cervical-cancer-ml/
 │   │   └── feature_engineer.py    # Derived features (stds_total, age_group, …)
 │   ├── training/
 │   │   └── trainer.py             # XGBoost, 5-fold CV, SHAP, artefact save
+│   ├── clustering/
+│   │   └── risk_stratifier.py     # K-means groups and their recall policy
 │   ├── inference/
 │   │   └── predictor.py           # Lazy model load, SHAP top-5 per prediction
 │   ├── drift/
@@ -443,12 +543,18 @@ cervical-cancer-ml/
 ├── scripts/
 │   ├── download_data.py           # One-time UCI dataset download
 │   ├── initial_train.py           # Bootstrap: ingest reference → train → save
-│   └── run_pipeline.py            # Manual pipeline trigger
+│   ├── run_pipeline.py            # Manual pipeline trigger
+│   ├── evaluate.py                # Checks the reported score and the drift alarm
+│   └── draw_figures.py            # Draws the pictures of this page
 │
 ├── tests/
 │   ├── test_ingestion.py
 │   ├── test_preprocessing.py
+│   ├── test_clustering.py
 │   └── test_api.py
+│
+├── docs/results/                  # evaluation.json, service_history.csv
+├── assets/                        # Pictures, and the credits of the drawings
 │
 ├── data/
 │   ├── raw/                       # SQLite DB + raw CSV + stream state JSON
@@ -463,48 +569,62 @@ cervical-cancer-ml/
 
 ### Screening recommendation request / response
 
+The same invented patient, now with both models:
+
 ```bash
 curl -X POST http://localhost:8000/screening-recommendation \
   -H "Content-Type: application/json" \
-  -d '{"age": 29, "smokes": 1, "stds_hpv": 1, "hormonal_contraceptives": 1}'
+  -d '{"age": 50, "num_sexual_partners": 2, "first_sexual_intercourse": 17, "num_of_pregnancies": 3,
+       "smokes": 1, "smokes_years": 13, "smokes_packs_year": 6.5,
+       "hormonal_contraceptives": 1, "hormonal_contraceptives_years": 11,
+       "stds_time_first_diagnosis": 4, "stds_time_last_diagnosis": 3}'
 ```
 
 ```json
 {
   "individual_risk": {
     "prediction":   1,
-    "probability":  0.7231,
+    "probability":  0.9289,
     "risk_level":   "high",
     "top_features": [
-      {"feature": "stds_hpv",   "shap_value": 0.42310},
-      {"feature": "stds_total", "shap_value": 0.31204}
+      {"feature": "hormonal_contraceptives_years", "shap_value": 1.01541},
+      {"feature": "smokes_packs_year",             "shap_value": 0.46439},
+      {"feature": "first_sexual_intercourse",      "shap_value": 0.3959},
+      {"feature": "num_of_pregnancies",            "shap_value": 0.30258},
+      {"feature": "smokes_years",                  "shap_value": 0.28445}
     ]
   },
   "population_stratum": {
-    "stratum":       "moderate",
-    "recall_months": 12
+    "stratum":       "low",
+    "recall_months": 36,
+    "action":        "routine_recall",
+    "label":         "Routine 3-year recall"
   },
   "recommendation": {
-    "final_stratum":   "high",
     "recall_months":   0,
     "action":          "colposcopy_referral",
     "label":           "Immediate colposcopy referral",
-    "escalated":       true,
-    "escalation_note": "Individual risk signal elevated above population stratum — recall interval shortened."
+    "final_stratum":   "high",
+    "escalated":       true
   },
-  "disclaimer": "This recommendation is generated by a research prototype. All clinical decisions must be made by a qualified healthcare professional."
+  "disclaimer": "Research prototype. All clinical decisions must be made by a qualified clinician."
 }
 ```
 
-The `escalated: true` flag shows the integration logic at work — the patient's individual probability was high even though their population stratum was moderate, so the recommendation escalated to the higher tier.
+The `escalated: true` flag shows the integration logic at work: the group of this patient has a low risk, but the individual score is high, so the recommendation moves to the more urgent tier.
 
 ---
 
 ## 10. Extension: National Registry Scale
 
-This section documents how the pipeline would extend to the full research scenario described in the doctoral project — Sweden's national quality registry for cervical cancer prevention, with HPV genotyping, longitudinal screening history, and population-scale data.
+This section documents how the pipeline could grow to a national screening registry, for example Sweden's national quality registry for cervical cancer prevention, with HPV genotyping, longitudinal screening history, and population-scale data. None of it is built yet.
 
-![TCGA-CESC Extension Pipeline](assets/architecture_tcga_extension.png)
+A first step on open data could be **TCGA-CESC**. It asks another question (survival after a diagnosis, not screening), but it would test how much of the pipeline can be reused:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/extension-dark.svg">
+  <img src="assets/extension-light.svg" width="100%" alt="Ten planned steps. New: get records, clinical table, define the outcome, choose features. Needs changes: features. As it is today: store, clean, model, drift check, web service.">
+</picture>
 
 ### Data layer changes
 
@@ -568,7 +688,8 @@ Fernandes, K., Cardoso, J. S., & Fernandes, J. (2017). *Transfer learning with
 partial observability applied to cervical cancer screening.* In Iberian Conference
 on Pattern Recognition and Image Analysis. Springer, Cham.
 
-Dataset: [UCI ML Repository #383](https://archive.ics.uci.edu/ml/datasets/Cervical+cancer+(Risk+Factors))
+Fernandes, K., Cardoso, J., & Fernandes, J. (2017). *Cervical Cancer (Risk Factors)* [Dataset]. UCI Machine
+Learning Repository. <https://doi.org/10.24432/C5Z310>. Licence: CC BY 4.0.
 
 ---
 
