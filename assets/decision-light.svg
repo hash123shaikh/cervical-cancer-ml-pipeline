@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="500" viewBox="0 0 880 500" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" role="img" aria-labelledby="t d">
+<title id="t">From two answers to one recommendation</title>
+<desc id="d">a, all combinations of the two models: the more urgent one sets the recall. b, for one invented patient, the facts add up from a starting value to a score of 0.93.</desc>
+<rect x="0.0" y="0.0" width="880.0" height="500.0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="12.0" y="28.0" font-size="22" font-weight="700" text-anchor="start" fill="#1f2328">a</text>
+<text x="36.0" y="28.0" font-size="17" font-weight="700" text-anchor="start" fill="#1f2328">The rule: the more urgent one wins</text>
+<text x="229.0" y="62.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#57606a">XGBoost score</text>
+<text x="142.0" y="88.0" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">under 0.3</text>
+<text x="232.0" y="88.0" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">0.3 to 0.6</text>
+<text x="322.0" y="88.0" font-size="14" font-weight="400" text-anchor="middle" fill="#1f2328">0.6 or more</text>
+<text x="12.0" y="62.0" font-size="14.5" font-weight="400" text-anchor="start" fill="#57606a">K-means</text>
+<text x="12.0" y="80.0" font-size="14.5" font-weight="400" text-anchor="start" fill="#57606a">group</text>
+<text x="12.0" y="143.0" font-size="15" font-weight="400" text-anchor="start" fill="#1f2328">low</text>
+<rect x="100.0" y="100.0" width="84.0" height="76.0" fill="#2f8f4e" fill-opacity="0.2"/>
+<text x="142.0" y="143.0" font-size="14.5" font-weight="700" text-anchor="middle" fill="#2f8f4e">3 years</text>
+<rect x="190.0" y="100.0" width="84.0" height="76.0" fill="#b07a00" fill-opacity="0.2"/>
+<text x="232.0" y="143.0" font-size="14.5" font-weight="700" text-anchor="middle" fill="#b07a00">12 months</text>
+<rect x="280.0" y="100.0" width="84.0" height="76.0" fill="#b3261e" fill-opacity="0.2"/>
+<text x="322.0" y="143.0" font-size="14.5" font-weight="700" text-anchor="middle" fill="#b3261e">refer now</text>
+<text x="12.0" y="225.0" font-size="15" font-weight="400" text-anchor="start" fill="#57606a">moderate</text>
+<rect x="100.0" y="182.0" width="84.0" height="76.0" fill="#57606a" fill-opacity="0.07"/>
+<text x="142.0" y="225.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#57606a">12 months</text>
+<rect x="190.0" y="182.0" width="84.0" height="76.0" fill="#57606a" fill-opacity="0.07"/>
+<text x="232.0" y="225.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#57606a">12 months</text>
+<rect x="280.0" y="182.0" width="84.0" height="76.0" fill="#57606a" fill-opacity="0.07"/>
+<text x="322.0" y="225.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#57606a">refer now</text>
+<text x="12.0" y="307.0" font-size="15" font-weight="400" text-anchor="start" fill="#1f2328">high</text>
+<rect x="100.0" y="264.0" width="84.0" height="76.0" fill="#b3261e" fill-opacity="0.2"/>
+<text x="142.0" y="307.0" font-size="14.5" font-weight="700" text-anchor="middle" fill="#b3261e">refer now</text>
+<rect x="190.0" y="264.0" width="84.0" height="76.0" fill="#b3261e" fill-opacity="0.2"/>
+<text x="232.0" y="307.0" font-size="14.5" font-weight="700" text-anchor="middle" fill="#b3261e">refer now</text>
+<rect x="280.0" y="264.0" width="84.0" height="76.0" fill="#b3261e" fill-opacity="0.2"/>
+<text x="322.0" y="307.0" font-size="14.5" font-weight="700" text-anchor="middle" fill="#b3261e">refer now</text>
+<rect x="280" y="100" width="84" height="76" fill="none" stroke="#1f2328" stroke-width="2.5"/>
+<text x="12.0" y="374.0" font-size="14" font-weight="400" text-anchor="start" fill="#57606a">Outlined: the patient in b.</text>
+<text x="12.0" y="394.0" font-size="14" font-weight="400" text-anchor="start" fill="#57606a">Grey row: possible in the code, but the</text>
+<text x="12.0" y="414.0" font-size="14" font-weight="400" text-anchor="start" fill="#57606a">data have always formed two groups.</text>
+<text x="410.0" y="28.0" font-size="22" font-weight="700" text-anchor="start" fill="#1f2328">b</text>
+<text x="434.0" y="28.0" font-size="17" font-weight="700" text-anchor="start" fill="#1f2328">One invented patient, fact by fact</text>
+<text x="650.0" y="73.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#57606a">Start, before any fact</text>
+<circle cx="676.2" cy="68.0" r="6" fill="#57606a" stroke="#ffffff" stroke-width="2"/>
+<text x="650.0" y="110.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#1f2328">Years of hormonal contraception: 11</text>
+<line x1="676.2" y1="77.0" x2="676.2" y2="96.0" stroke="#c9ced4" stroke-width="1.5"/>
+<rect x="676.2" y="96.0" width="63.9" height="18.0" fill="#b07a00" stroke="none" stroke-width="2"/>
+<text x="746.2" y="110.0" font-size="13.5" font-weight="400" text-anchor="start" fill="#1f2328">+1.02</text>
+<text x="650.0" y="147.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#1f2328">Pack-years of smoking: 6.5</text>
+<line x1="740.2" y1="114.0" x2="740.2" y2="133.0" stroke="#c9ced4" stroke-width="1.5"/>
+<rect x="740.2" y="133.0" width="29.2" height="18.0" fill="#b07a00" stroke="none" stroke-width="2"/>
+<text x="775.4" y="147.0" font-size="13.5" font-weight="400" text-anchor="start" fill="#1f2328">+0.46</text>
+<text x="650.0" y="184.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#1f2328">Age at first intercourse: 17</text>
+<line x1="769.4" y1="151.0" x2="769.4" y2="170.0" stroke="#c9ced4" stroke-width="1.5"/>
+<rect x="769.4" y="170.0" width="24.9" height="18.0" fill="#b07a00" stroke="none" stroke-width="2"/>
+<text x="800.3" y="184.0" font-size="13.5" font-weight="400" text-anchor="start" fill="#1f2328">+0.40</text>
+<text x="650.0" y="221.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#1f2328">Pregnancies: 3</text>
+<line x1="794.3" y1="188.0" x2="794.3" y2="207.0" stroke="#c9ced4" stroke-width="1.5"/>
+<rect x="794.3" y="207.0" width="19.1" height="18.0" fill="#b07a00" stroke="none" stroke-width="2"/>
+<text x="819.4" y="221.0" font-size="13.5" font-weight="400" text-anchor="start" fill="#1f2328">+0.30</text>
+<text x="650.0" y="258.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#1f2328">Years of smoking: 13</text>
+<line x1="813.4" y1="225.0" x2="813.4" y2="244.0" stroke="#c9ced4" stroke-width="1.5"/>
+<rect x="813.4" y="244.0" width="17.9" height="18.0" fill="#b07a00" stroke="none" stroke-width="2"/>
+<text x="837.3" y="258.0" font-size="13.5" font-weight="400" text-anchor="start" fill="#1f2328">+0.28</text>
+<text x="650.0" y="295.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#1f2328">Age: 50</text>
+<line x1="831.3" y1="262.0" x2="831.3" y2="281.0" stroke="#c9ced4" stroke-width="1.5"/>
+<rect x="823.5" y="281.0" width="7.8" height="18.0" fill="#0b7285" stroke="none" stroke-width="2"/>
+<text x="837.3" y="295.0" font-size="13.5" font-weight="400" text-anchor="start" fill="#1f2328">−0.12</text>
+<text x="650.0" y="332.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#1f2328">Smokes: yes</text>
+<line x1="823.5" y1="299.0" x2="823.5" y2="318.0" stroke="#c9ced4" stroke-width="1.5"/>
+<rect x="817.1" y="318.0" width="6.4" height="18.0" fill="#0b7285" stroke="none" stroke-width="2"/>
+<text x="829.5" y="332.0" font-size="13.5" font-weight="400" text-anchor="start" fill="#1f2328">−0.10</text>
+<text x="650.0" y="369.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#1f2328">All other facts</text>
+<line x1="817.1" y1="336.0" x2="817.1" y2="355.0" stroke="#c9ced4" stroke-width="1.5"/>
+<rect x="794.4" y="355.0" width="22.7" height="18.0" fill="#0b7285" stroke="none" stroke-width="2"/>
+<text x="823.1" y="369.0" font-size="13.5" font-weight="400" text-anchor="start" fill="#1f2328">−0.36</text>
+<line x1="794.4" y1="373.0" x2="794.4" y2="404.0" stroke="#c9ced4" stroke-width="1.5"/>
+<circle cx="794.4" cy="404.0" r="7.5" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>
+<text x="650.0" y="410.0" font-size="17" font-weight="700" text-anchor="end" fill="#b3261e">Score 0.93: refer now</text>
+<line x1="664.0" y1="424.0" x2="834.0" y2="424.0" stroke="#57606a" stroke-width="1.5"/>
+<line x1="664.0" y1="424.0" x2="664.0" y2="429.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="664.0" y="445.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#57606a">0.5</text>
+<line x1="695.5" y1="424.0" x2="695.5" y2="429.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="695.5" y="445.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#57606a">1</text>
+<line x1="727.0" y1="424.0" x2="727.0" y2="429.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="727.0" y="445.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#57606a">1.5</text>
+<line x1="758.4" y1="424.0" x2="758.4" y2="429.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="758.4" y="445.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#57606a">2</text>
+<line x1="789.9" y1="424.0" x2="789.9" y2="429.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="789.9" y="445.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#57606a">2.5</text>
+<line x1="821.4" y1="424.0" x2="821.4" y2="429.0" stroke="#57606a" stroke-width="1.5"/>
+<text x="821.4" y="445.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#57606a">3</text>
+<text x="749.0" y="464.0" font-size="14" font-weight="400" text-anchor="middle" fill="#57606a">log-odds</text>
+<text x="12.0" y="488.0" font-size="13.5" font-weight="400" text-anchor="start" fill="#57606a">b: SHAP values. The start is high because the rare positive cases get extra weight in training. Yellow raises the score, blue lowers it.</text>
+</svg>

@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="652" viewBox="0 0 880 652" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" role="img" aria-labelledby="t d">
+<title id="t">System architecture</title>
+<desc id="d">One Docker container with four layers. Data: receive, store, clean, build features. Monitoring: compare and decide. Learning: K-means every day; XGBoost, its test and saving after an alarm. Serving: load, explain, combine, answer. Data, models, logs and reports are kept in folders on the host.</desc>
+<rect x="0.0" y="0.0" width="880.0" height="652.0" fill="#0d1117" stroke="none" stroke-width="2"/>
+<text x="12.0" y="28.0" font-size="20" font-weight="700" text-anchor="start" fill="#e6edf3">One Docker container, four layers</text>
+<text x="868.0" y="28.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#a5adb7">started by APScheduler, every day at 06:00 UTC</text>
+<rect x="12.0" y="48.0" width="856.0" height="112.0" fill="#3fb8cf" fill-opacity="0.09"/>
+<rect x="12.0" y="48.0" width="5.0" height="112.0" fill="#3fb8cf" stroke="none" stroke-width="2"/>
+<text x="30.0" y="108.0" font-size="17" font-weight="700" text-anchor="start" fill="#3fb8cf">Data</text>
+<text x="232.0" y="90.0" font-size="16.5" font-weight="700" text-anchor="middle" fill="#e6edf3">Receive</text>
+<text x="232" y="111" font-size="12.5" font-weight="400" text-anchor="middle" fill="#a5adb7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">data_generator.py</text>
+<text x="232.0" y="132.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#e6edf3">15 patients a day</text>
+<text x="412.0" y="90.0" font-size="16.5" font-weight="700" text-anchor="middle" fill="#e6edf3">Store</text>
+<text x="412" y="111" font-size="12.5" font-weight="400" text-anchor="middle" fill="#a5adb7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">ingestor.py</text>
+<text x="412.0" y="132.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#e6edf3">SQLite, one ID per batch</text>
+<text x="592.0" y="90.0" font-size="16.5" font-weight="700" text-anchor="middle" fill="#e6edf3">Clean</text>
+<text x="592" y="111" font-size="12.5" font-weight="400" text-anchor="middle" fill="#a5adb7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">preprocessor.py</text>
+<text x="592.0" y="132.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#e6edf3">medians, cap at 99%</text>
+<text x="772.0" y="90.0" font-size="16.5" font-weight="700" text-anchor="middle" fill="#e6edf3">Build features</text>
+<text x="772" y="111" font-size="12.5" font-weight="400" text-anchor="middle" fill="#a5adb7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">feature_engineer.py</text>
+<text x="772.0" y="132.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#e6edf3">32 facts + 5 = 37</text>
+<rect x="12.0" y="184.0" width="856.0" height="112.0" fill="#e3b341" fill-opacity="0.09"/>
+<rect x="12.0" y="184.0" width="5.0" height="112.0" fill="#e3b341" stroke="none" stroke-width="2"/>
+<text x="30.0" y="244.0" font-size="17" font-weight="700" text-anchor="start" fill="#e3b341">Monitoring</text>
+<text x="592.0" y="226.0" font-size="16.5" font-weight="700" text-anchor="middle" fill="#e6edf3">Decide</text>
+<text x="592" y="247" font-size="12.5" font-weight="400" text-anchor="middle" fill="#a5adb7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">scheduler.py</text>
+<text x="592.0" y="268.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#e6edf3">over 15% changed?</text>
+<text x="772.0" y="226.0" font-size="16.5" font-weight="700" text-anchor="middle" fill="#e6edf3">Compare</text>
+<text x="772" y="247" font-size="12.5" font-weight="400" text-anchor="middle" fill="#a5adb7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">drift_detector.py</text>
+<text x="772.0" y="268.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#e6edf3">K-S test, newest 105</text>
+<rect x="12.0" y="320.0" width="856.0" height="112.0" fill="#b794f0" fill-opacity="0.09"/>
+<rect x="12.0" y="320.0" width="5.0" height="112.0" fill="#b794f0" stroke="none" stroke-width="2"/>
+<text x="30.0" y="380.0" font-size="17" font-weight="700" text-anchor="start" fill="#b794f0">Learning</text>
+<text x="232.0" y="362.0" font-size="16.5" font-weight="700" text-anchor="middle" fill="#e6edf3">Save</text>
+<text x="232" y="383" font-size="12.5" font-weight="400" text-anchor="middle" fill="#a5adb7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">joblib, JSON</text>
+<text x="232.0" y="404.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#e6edf3">models and reference</text>
+<text x="412.0" y="362.0" font-size="16.5" font-weight="700" text-anchor="middle" fill="#e6edf3">Test</text>
+<text x="412" y="383" font-size="12.5" font-weight="400" text-anchor="middle" fill="#a5adb7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">trainer.py</text>
+<text x="412.0" y="404.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#e6edf3">5 folds, copies together</text>
+<text x="592.0" y="362.0" font-size="16.5" font-weight="700" text-anchor="middle" fill="#e6edf3">Train XGBoost</text>
+<text x="592" y="383" font-size="12.5" font-weight="400" text-anchor="middle" fill="#a5adb7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">trainer.py</text>
+<text x="592.0" y="404.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#e6edf3">200 trees, depth 4</text>
+<text x="772.0" y="362.0" font-size="16.5" font-weight="700" text-anchor="middle" fill="#e6edf3">Fit K-means</text>
+<text x="772" y="383" font-size="12.5" font-weight="400" text-anchor="middle" fill="#a5adb7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">risk_stratifier.py</text>
+<text x="772.0" y="404.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#e6edf3">k = 2 to 5, silhouette</text>
+<rect x="12.0" y="456.0" width="856.0" height="112.0" fill="#56c47a" fill-opacity="0.09"/>
+<rect x="12.0" y="456.0" width="5.0" height="112.0" fill="#56c47a" stroke="none" stroke-width="2"/>
+<text x="30.0" y="516.0" font-size="17" font-weight="700" text-anchor="start" fill="#56c47a">Serving</text>
+<text x="232.0" y="498.0" font-size="16.5" font-weight="700" text-anchor="middle" fill="#e6edf3">Load</text>
+<text x="232" y="519" font-size="12.5" font-weight="400" text-anchor="middle" fill="#a5adb7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">predictor.py</text>
+<text x="232.0" y="540.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#e6edf3">again if the file changed</text>
+<text x="412.0" y="498.0" font-size="16.5" font-weight="700" text-anchor="middle" fill="#e6edf3">Explain</text>
+<text x="412" y="519" font-size="12.5" font-weight="400" text-anchor="middle" fill="#a5adb7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">predictor.py</text>
+<text x="412.0" y="540.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#e6edf3">exact Tree SHAP</text>
+<text x="592.0" y="498.0" font-size="16.5" font-weight="700" text-anchor="middle" fill="#e6edf3">Combine</text>
+<text x="592" y="519" font-size="12.5" font-weight="400" text-anchor="middle" fill="#a5adb7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">api.py</text>
+<text x="592.0" y="540.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#e6edf3">more urgent one wins</text>
+<text x="772.0" y="498.0" font-size="16.5" font-weight="700" text-anchor="middle" fill="#e6edf3">Answer</text>
+<text x="772" y="519" font-size="12.5" font-weight="400" text-anchor="middle" fill="#a5adb7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">api.py, FastAPI</text>
+<text x="772.0" y="540.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#e6edf3">10 endpoints, port 8000</text>
+<polyline points="290.0,85.0 345.0,85.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="352.0,85.0 341.0,90.5 341.0,79.5" fill="#a5adb7"/>
+<polyline points="470.0,85.0 525.0,85.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="532.0,85.0 521.0,90.5 521.0,79.5" fill="#a5adb7"/>
+<polyline points="650.0,85.0 705.0,85.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="712.0,85.0 701.0,90.5 701.0,79.5" fill="#a5adb7"/>
+<polyline points="290.0,493.0 345.0,493.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="352.0,493.0 341.0,498.5 341.0,487.5" fill="#a5adb7"/>
+<polyline points="470.0,493.0 525.0,493.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="532.0,493.0 521.0,498.5 521.0,487.5" fill="#a5adb7"/>
+<polyline points="650.0,493.0 705.0,493.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="712.0,493.0 701.0,498.5 701.0,487.5" fill="#a5adb7"/>
+<polyline points="772.0,142.0 772.0,201.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="772.0,208.0 766.5,197.0 777.5,197.0" fill="#a5adb7"/>
+<polyline points="728.0,221.0 635.0,221.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="628.0,221.0 639.0,215.5 639.0,226.5" fill="#a5adb7"/>
+<polyline points="556.0,221.0 465.0,221.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="458.0,221.0 469.0,215.5 469.0,226.5" fill="#a5adb7"/>
+<text x="450.0" y="218.0" font-size="14" font-weight="400" text-anchor="end" fill="#a5adb7">no: keep the</text>
+<text x="450.0" y="236.0" font-size="14" font-weight="400" text-anchor="end" fill="#a5adb7">present XGBoost model</text>
+<polyline points="592.0,278.0 592.0,337.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="592.0,344.0 586.5,333.0 597.5,333.0" fill="#a5adb7"/>
+<text x="602.0" y="312.0" font-size="14" font-weight="400" text-anchor="start" fill="#a5adb7">yes</text>
+<polyline points="772.0,278.0 772.0,337.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="772.0,344.0 766.5,333.0 777.5,333.0" fill="#a5adb7"/>
+<text x="782.0" y="312.0" font-size="14" font-weight="400" text-anchor="start" fill="#a5adb7">every day</text>
+<polyline points="530.0,357.0 443.0,357.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="436.0,357.0 447.0,351.5 447.0,362.5" fill="#a5adb7"/>
+<polyline points="388.0,357.0 265.0,357.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="258.0,357.0 269.0,351.5 269.0,362.5" fill="#a5adb7"/>
+<polyline points="772.0,414.0 772.0,424.0 262.0,424.0 262.0,418.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="262.0,411.0 267.5,422.0 256.5,422.0" fill="#a5adb7"/>
+<polyline points="214.0,414.0 214.0,473.0" fill="none" stroke="#a5adb7" stroke-width="1.8"/>
+<polygon points="214.0,480.0 208.5,469.0 219.5,469.0" fill="#a5adb7"/>
+<text x="12.0" y="600.0" font-size="15" font-weight="700" text-anchor="start" fill="#e6edf3">Kept on the host:</text>
+<text x="158" y="600" font-size="14" font-weight="700" text-anchor="start" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">data/</text>
+<text x="158.0" y="620.0" font-size="14" font-weight="400" text-anchor="start" fill="#a5adb7">patients and features</text>
+<text x="346" y="600" font-size="14" font-weight="700" text-anchor="start" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">models/</text>
+<text x="346.0" y="620.0" font-size="14" font-weight="400" text-anchor="start" fill="#a5adb7">both models, reference</text>
+<text x="552" y="600" font-size="14" font-weight="700" text-anchor="start" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">logs/</text>
+<text x="552.0" y="620.0" font-size="14" font-weight="400" text-anchor="start" fill="#a5adb7">every daily run</text>
+<text x="718" y="600" font-size="14" font-weight="700" text-anchor="start" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">reports/</text>
+<text x="718.0" y="620.0" font-size="14" font-weight="400" text-anchor="start" fill="#a5adb7">drift report</text>
+</svg>

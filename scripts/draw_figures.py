@@ -18,6 +18,7 @@ THEMES = {
     "dark": dict(bg="#0d1117", line="#3d444d", ink="#e6edf3", soft="#a5adb7", one="#3fb8cf", group="#b794f0", low="#56c47a", mid="#e3b341", bad="#ff8a80", zone="#2a1f14", on="#0d1117"),
 }
 EVAL = json.loads((ROOT / "docs/results/evaluation.json").read_text())
+FIG = json.loads((ROOT / "docs/results/figures.json").read_text())
 DAYS = list(csv.DictReader((ROOT / "docs/results/service_history.csv").open()))
 PATIENTS = EVAL["data"]["patients"]
 SERVICE, ONCE = float(DAYS[-1]["reported_cv_auc"]), EVAL["each_patient_once"]
@@ -174,7 +175,7 @@ def workflow(theme):
     a.arrow(146, 500, 176, 500, 176, 462, 214, 462)
     a.arrow(146, 540, 176, 540, 176, 590, 214, 590)
     a.drawing(222, 424, 76, 76, "network.svg")
-    node(312, 450, "XGBoost", ("chance of a positive biopsy", "and the 5 facts behind it (SHAP)"), t["one"], "start")
+    node(312, 450, "XGBoost", ("score for a positive biopsy", "and the 5 facts behind it (SHAP)"), t["one"], "start")
     for i, (x, y) in enumerate(((232, 580), (247, 571), (243, 595), (262, 586), (278, 600), (288, 612), (272, 615))):
         a.dot(x, y, 6.5, t["group"] if i < 4 else t["bg"], t["bg"] if i < 4 else t["group"])
     node(312, 580, "K-means", ("the risk group this", "patient is closest to"), t["group"], "start")
@@ -187,7 +188,7 @@ def workflow(theme):
         a.dot(774, 462 + i * 62, 9, t[c])
         a.text(792, 460 + i * 62, w, 16, weight=700)
         a.text(792, 479 + i * 62, s, 14.5, t["soft"])
-    a.text(12, 690, "Chance under 30%: routine. 30 to 60%: early. 60% or more: refer now.", 15, t["soft"])
+    a.text(12, 690, "XGBoost score under 0.3: routine. 0.3 to 0.6: early. 0.6 or more: refer now.", 15, t["soft"])
     a.text(12, 714, "Drawings of the visit and the network are illustrations; the dots show the idea of groups, not real patients.", 14, t["soft"])
     return a.svg()
 
@@ -298,8 +299,290 @@ def marker(a, x, y, kind):
         a.add(f'<path d="M{x} {y - 10}a10 10 0 0 0 0 20z" fill="{c}"/>')
 
 
+MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+NAMES = {"age": "Age", "hormonal_contraceptives_years": "Years of hormonal contraception", "first_sexual_intercourse": "Age at first intercourse", "num_of_pregnancies": "Pregnancies",
+         "num_sexual_partners": "Sexual partners", "smokes_packs_year": "Pack-years of smoking", "dx": "Any earlier diagnosis", "stds": "Any STD", "smokes_years": "Years of smoking",
+         "iud_years": "Years with an IUD", "smokes": "Smokes", "stds_condylomatosis": "Genital warts", "stds_hiv": "HIV"}
+
+
+def heading(a, x, y, letter, words):
+    a.text(x, y, letter, 22, weight=700)
+    a.text(x + 24, y, words, 17, weight=700)
+
+
+def shade(a, x, y, w, h, color, opacity):
+    a.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{color}" fill-opacity="{opacity}"/>')
+
+
+def code(a, x, y, s, size=12.5, weight=400, anchor="middle", fill=None):
+    a.add(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}" fill="{fill or a.t["soft"]}" font-family="{MONO}">{s}</text>')
+
+
+def system(theme):
+    a = Art(theme, 880, 652, "System architecture",
+            "One Docker container with four layers. Data: receive, store, clean, build features. Monitoring: compare and decide. Learning: K-means every day; XGBoost, its test and saving after an alarm. "
+            "Serving: load, explain, combine, answer. Data, models, logs and reports are kept in folders on the host.")
+    t = a.t
+    X, top, H = (232, 412, 592, 772), 48, 136
+    a.text(12, 28, "One Docker container, four layers", 20, weight=700)
+    a.text(868, 28, "started by APScheduler, every day at 06:00 UTC", 14.5, t["soft"], anchor="end")
+    layers = [("Data", "one", [("Receive", "data_generator.py", "15 patients a day"), ("Store", "ingestor.py", "SQLite, one ID per batch"), ("Clean", "preprocessor.py", "medians, cap at 99%"), ("Build features", "feature_engineer.py", "32 facts + 5 = 37")]),
+              ("Monitoring", "mid", [None, None, ("Decide", "scheduler.py", "over 15% changed?"), ("Compare", "drift_detector.py", "K-S test, newest 105")]),
+              ("Learning", "group", [("Save", "joblib, JSON", "models and reference"), ("Test", "trainer.py", "5 folds, copies together"), ("Train XGBoost", "trainer.py", "200 trees, depth 4"), ("Fit K-means", "risk_stratifier.py", "k = 2 to 5, silhouette")]),
+              ("Serving", "low", [("Load", "predictor.py", "again if the file changed"), ("Explain", "predictor.py", "exact Tree SHAP"), ("Combine", "api.py", "more urgent one wins"), ("Answer", "api.py, FastAPI", "10 endpoints, port 8000")])]
+    Y = [top + i * H for i in range(4)]
+    for y, (name, color, nodes) in zip(Y, layers):
+        shade(a, 12, y, 856, H - 24, t[color], .09)
+        a.box(12, y, 5, H - 24, t[color])
+        a.text(30, y + 60, name, 17, t[color], 700)
+        for x, n in zip(X, nodes):
+            if n:
+                a.text(x, y + 42, n[0], 16.5, weight=700, anchor="middle")
+                code(a, x, y + 63, n[1])
+                a.text(x, y + 84, n[2], 13.5, anchor="middle")
+    for i in (0, 3):
+        for x, z in zip(X, X[1:]):
+            a.arrow(x + 58, Y[i] + 37, z - 60, Y[i] + 37)
+    a.arrow(772, Y[0] + 94, 772, Y[1] + 24)
+    a.arrow(X[3] - 44, Y[1] + 37, X[2] + 36, Y[1] + 37)
+    a.arrow(X[2] - 36, Y[1] + 37, X[1] + 46, Y[1] + 37)
+    a.text(X[1] + 38, Y[1] + 34, "no: keep the", 14, t["soft"], anchor="end")
+    a.text(X[1] + 38, Y[1] + 52, "present XGBoost model", 14, t["soft"], anchor="end")
+    a.arrow(592, Y[1] + 94, 592, Y[2] + 24)
+    a.text(602, Y[1] + 128, "yes", 14, t["soft"])
+    a.arrow(772, Y[1] + 94, 772, Y[2] + 24)
+    a.text(782, Y[1] + 128, "every day", 14, t["soft"])
+    a.arrow(X[2] - 62, Y[2] + 37, X[1] + 24, Y[2] + 37)
+    a.arrow(X[1] - 24, Y[2] + 37, X[0] + 26, Y[2] + 37)
+    a.arrow(772, Y[2] + 94, 772, Y[2] + 104, 262, Y[2] + 104, 262, Y[2] + 91)
+    a.arrow(214, Y[2] + 94, 214, Y[3] + 24)
+    y = Y[3] + H + 8
+    a.text(12, y, "Kept on the host:", 15, weight=700)
+    for x, name, what in ((158, "data/", "patients and features"), (346, "models/", "both models, reference"), (552, "logs/", "every daily run"), (718, "reports/", "drift report")):
+        code(a, x, y, name, 14, 700, "start", t["ink"])
+        a.text(x, y + 20, what, 14, t["soft"])
+    return a.svg()
+
+
+def leakage(theme):
+    r = EVAL["service_rows"]
+    a = Art(theme, 880, 392, "How a repeated patient inflates the score",
+            f"a, rows are dealt to five folds one by one, so copies of a patient are in the training part and in the test part; AUC {r['auc_as_the_service_tests']:.2f}. "
+            f"b, all copies of a patient stay in one fold; AUC {r['auc_same_patient_kept_together']:.2f}.")
+    t = a.t
+    colors = {"A": t["one"], "B": t["group"], "C": t["mid"]}
+    for x0, letter, head, folds, value, note, bad in ((12, "a", "Rows dealt one by one", ("Ad", "Be", "Afg", "Ch", "BCi"), r["auc_as_the_service_tests"], "the model has already seen patient A", True),
+                                                      (464, "b", "Copies kept together", ("AAd", "ef", "BBg", "hi", "CC"), r["auc_same_patient_kept_together"], "every tested patient is new", False)):
+        heading(a, x0, 28, letter, head)
+        for i, fold in enumerate(folds):
+            x, test = x0 + i * 81, i == 0
+            shade(a, x, 64, 72, 150, t["bad"] if test and bad else t["one"] if test else t["soft"], .18 if test else .08)
+            a.text(x + 36, 56, "test" if test else "train", 14, t["ink"] if test else t["soft"], 700 if test else 400, "middle")
+            for j, who in enumerate(fold):
+                known = who in colors
+                a.dot(x + 36, 90 + j * 48, 15, colors[who] if known else t["bg"], colors[who] if known else t["soft"])
+                if known:
+                    a.text(x + 36, 95.5 + j * 48, who, 15, t["on"], 700, "middle")
+        if bad:
+            a.arrow(x0 + 185, 90, x0 + 157, 90, x0 + 157, 234, x0 + 6, 234, x0 + 6, 90, x0 + 20, 90, color=t["bad"])
+        a.text(x0, 262, note, 15, t["bad"] if bad else t["one"], 700)
+        a.text(x0, 312, f"AUC {value:.2f}", 30, t["bad"] if bad else t["one"], 700)
+        a.text(x0 + 142, 311, f"on the same {r['rows']:,} rows", 15, t["soft"])
+    a.text(12, 354, "Columns: the five folds; each takes its turn as the test. A, B and C: patients who came back. Open circles: patients seen once.", 14, t["soft"])
+    a.text(12, 376, "A drawing of the idea; the two AUC values are measured. The corrected code works as in b.", 14, t["soft"])
+    return a.svg()
+
+
+def evaluation(theme):
+    F = FIG
+    m, n, pr = F["models"], F["patients"], F["precision_recall"]
+    base = F["positive"] / n
+    a = Art(theme, 880, 716, "How good is the model on patients it has not seen?",
+            f"a, ROC curve, AUC {m['xgboost']['auc']:.2f}. b, precision-recall curve, average precision {pr['average_precision']:.2f} against {base:.3f} by chance. "
+            f"c, scores are higher than the observed rate of positive biopsies. d, random forest {m['forest']['auc']:.2f}, XGBoost {m['xgboost']['auc']:.2f}, logistic regression {m['logistic']['auc']:.2f}.")
+    t = a.t
+
+    def frame(x0, y0, xs, ys, xl, yl, right=1.0, top=1.0):
+        def fx(v):
+            return x0 + v / right * 300
+
+        def fy(v):
+            return y0 - v / top * 220
+        a.line(x0, y0, x0 + 300, y0)
+        a.line(x0, y0, x0, y0 - 220)
+        for v in xs:
+            a.line(fx(v), y0, fx(v), y0 + 5)
+            a.text(fx(v), y0 + 21, f"{v:g}", 13.5, t["soft"], anchor="middle")
+        for v in ys:
+            a.line(x0 - 5, fy(v), x0, fy(v))
+            a.text(x0 - 9, fy(v) + 5, f"{v:g}", 13.5, t["soft"], anchor="end")
+        a.text(x0 + 150, y0 + 42, xl, 14, t["soft"], anchor="middle")
+        a.add(f'<text transform="translate({x0 - 46} {y0 - 110}) rotate(-90)" font-size="14" text-anchor="middle" fill="{t["soft"]}">{yl}</text>')
+        return fx, fy
+
+    def curve(fx, fy, c, top=1.0):
+        pts = [(x, min(top, lo), min(top, mid), min(top, hi)) for x, lo, mid, hi in zip(F["grid"], c["range"][0], c["mean"], c["range"][1])]
+        ring = [(fx(p[0]), fy(p[3])) for p in pts] + [(fx(p[0]), fy(p[1])) for p in pts[::-1]]
+        a.add(f'<polygon points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in ring)}" fill="{t["one"]}" fill-opacity=".18"/>')
+        a.add(f'<polyline points="{" ".join(f"{fx(p[0]):.1f},{fy(p[2]):.1f}" for p in pts)}" fill="none" stroke="{t["one"]}" stroke-width="2.5"/>')
+
+    q = (0, .25, .5, .75, 1)
+    heading(a, 12, 28, "a", "It ranks patients a little better than chance")
+    fx, fy = frame(74, 280, q, q, "share of negative biopsies flagged", "share of positive biopsies found")
+    a.line(fx(0), fy(0), fx(1), fy(1), t["soft"], 1.5, "5 4")
+    curve(fx, fy, F["roc"])
+    a.text(fx(.56), fy(.23), f"AUC {m['xgboost']['auc']:.2f}", 17, t["one"], 700)
+    a.text(fx(.56), fy(.23) + 20, "{:.2f} to {:.2f}".format(*m["xgboost"]["interval"]), 14)
+    a.text(fx(.56), fy(.23) + 38, "dashed: coin toss", 14, t["soft"])
+
+    heading(a, 460, 28, "b", "Most of its warnings are false alarms")
+    fx, fy = frame(522, 280, q, (0, .1, .2, .3, .4, .5), "share of positive biopsies found", "share of warnings that are right", top=.5)
+    a.line(fx(0), fy(base), fx(1), fy(base), t["soft"], 1.5, "5 4")
+    curve(fx, fy, pr, .5)
+    a.text(fx(.4), fy(.42), f"average precision {pr['average_precision']:.2f}", 17, t["one"], 700)
+    a.text(fx(.4), fy(.42) + 20, "{:.2f} to {:.2f}".format(*pr["interval"]), 14)
+    a.text(fx(.4), fy(.42) + 38, f"dashed: by chance, {base:.3f}", 14, t["soft"])
+
+    heading(a, 12, 384, "c", "The score is not a true chance: it is too high")
+    fx, fy = frame(74, 636, (0, .2, .4, .6), (0, .2, .4, .6), "mean score", "observed positive biopsies", .6, .6)
+    a.line(fx(0), fy(0), fx(.6), fy(.6), t["soft"], 1.5, "5 4")
+    for b in F["calibration"]:
+        x = fx(b["mean_score"])
+        a.line(x, fy(b["interval"][0]), x, fy(b["interval"][1]), t["one"], 2)
+        a.dot(x, fy(b["rate"]), 6, t["one"])
+    last = F["calibration"][-1]
+    a.text(fx(.03), fy(.52), "dashed: score equals chance", 14, t["soft"])
+    a.text(fx(last["mean_score"]), fy(last["interval"][1]) - 28, f"score {last['mean_score']:.2f},", 14, anchor="middle")
+    a.text(fx(last["mean_score"]), fy(last["interval"][1]) - 10, f"observed {last['rate']:.2f}", 14, anchor="middle")
+
+    heading(a, 460, 384, "d", "Simpler models do about as well")
+
+    def at(v):
+        return 610 + (v - .45) / .35 * 240
+    rows = [("Random forest", m["forest"]), ("XGBoost", m["xgboost"]), ("Logistic regression", m["logistic"]), ("XGBoost, later 258", EVAL["first_600_then_later_patients"])]
+    a.line(at(.5), 412, at(.5), 636, t["soft"], 1.5, "5 4")
+    for i, (name, r) in enumerate(rows):
+        y, ours = 446 + i * 53, name.startswith("XGB")
+        c = t["one"] if ours else t["soft"]
+        a.text(596, y + 5, name, 14.5, weight=700 if ours else 400, anchor="end")
+        a.line(at(r["interval"][0]), y, at(r["interval"][1]), y, c, 2.5)
+        a.dot(at(r["auc"]), y, 6.5, c)
+        a.text(at(r["auc"]), y - 12, f"{r['auc']:.2f}", 14.5, weight=700, anchor="middle")
+    a.line(at(.45), 636, at(.8), 636)
+    for v in (.5, .6, .7, .8):
+        a.line(at(v), 636, at(v), 641)
+        a.text(at(v), 657, f"{v:.1f}", 13.5, t["soft"], anchor="middle")
+    a.text(at(.625), 678, "AUC, with 95% interval", 14, t["soft"], anchor="middle")
+    a.text(12, 706, f"{n} patients, {F['positive']} positive biopsies; 5-fold test, repeated 10 times. Shaded areas and bars: 95% intervals. c: five groups of about 172 patients.", 13, t["soft"])
+    return a.svg()
+
+
+def decision(theme):
+    w = FIG["worked_example"]
+    a = Art(theme, 880, 500, "From two answers to one recommendation",
+            f"a, all combinations of the two models: the more urgent one sets the recall. b, for one invented patient, the facts add up from a starting value to a score of {w['score']:.2f}.")
+    t = a.t
+    heading(a, 12, 28, "a", "The rule: the more urgent one wins")
+    tiers = (("low", "low", "3 years"), ("moderate", "mid", "12 months"), ("high", "bad", "refer now"))
+    a.text(229, 62, "XGBoost score", 14.5, t["soft"], anchor="middle")
+    for i, s in enumerate(("under 0.3", "0.3 to 0.6", "0.6 or more")):
+        a.text(142 + i * 90, 88, s, 14, anchor="middle")
+    a.text(12, 62, "K-means", 14.5, t["soft"])
+    a.text(12, 80, "group", 14.5, t["soft"])
+    for r, (name, _, _) in enumerate(tiers):
+        unused = r == 1
+        a.text(12, 143 + r * 82, name, 15, t["soft"] if unused else t["ink"])
+        for c in range(3):
+            _, color, word = tiers[max(r, c)]
+            x, y = 100 + c * 90, 100 + r * 82
+            shade(a, x, y, 84, 76, t["soft"] if unused else t[color], .07 if unused else .2)
+            a.text(x + 42, y + 43, word, 14.5, t["soft"] if unused else t[color], 400 if unused else 700, "middle")
+    a.add(f'<rect x="280" y="100" width="84" height="76" fill="none" stroke="{t["ink"]}" stroke-width="2.5"/>')
+    for i, s in enumerate(("Outlined: the patient in b.", "Grey row: possible in the code, but the", "data have always formed two groups.")):
+        a.text(12, 374 + i * 20, s, 14, t["soft"])
+
+    heading(a, 410, 28, "b", "One invented patient, fact by fact")
+
+    def at(v):
+        return 664 + (v - .5) / 2.7 * 170
+
+    def say(s):
+        return f"{NAMES[s['feature']]}: " + ("yes" if s["feature"] == "smokes" else f"{s['value']:g}")
+    y, now = 68, w["start"]
+    a.text(650, y + 5, "Start, before any fact", 14.5, t["soft"], anchor="end")
+    a.dot(at(now), y, 6, t["soft"])
+    for name, v in [(say(s), s["shap"]) for s in w["steps"]] + [("All other facts", w["others"])]:
+        y += 37
+        a.text(650, y + 5, name, 14.5, anchor="end")
+        a.line(at(now), y - 28, at(now), y - 9, t["line"], 1.5)
+        a.box(min(at(now), at(now + v)), y - 9, abs(at(now + v) - at(now)), 18, t["mid"] if v > 0 else t["one"])
+        a.text(max(at(now), at(now + v)) + 6, y + 5, f"{v:+.2f}".replace("-", "−"), 13.5)
+        now += v
+    y += 40
+    a.line(at(now), y - 31, at(now), y, t["line"], 1.5)
+    a.dot(at(now), y, 7.5, t["bad"])
+    a.text(650, y + 6, f"Score {w['score']:.2f}: refer now", 17, t["bad"], 700, "end")
+    a.line(at(.5), y + 20, at(3.2), y + 20)
+    for v in (.5, 1, 1.5, 2, 2.5, 3):
+        a.line(at(v), y + 20, at(v), y + 25)
+        a.text(at(v), y + 41, f"{v:g}", 13.5, t["soft"], anchor="middle")
+    a.text(at(1.85), y + 60, "log-odds", 14, t["soft"], anchor="middle")
+    a.text(12, 488, "b: SHAP values. The start is high because the rare positive cases get extra weight in training. Yellow raises the score, blue lowers it.", 13.5, t["soft"])
+    return a.svg()
+
+
+def explain(theme):
+    g = FIG["groups"]
+    s, low, high = g["silhouette"], g["sizes"]["low"], g["sizes"]["high"]
+    a = Art(theme, 880, 552, "What the two models look at",
+            f"a, XGBoost relies most on {', '.join(NAMES[r['feature']].lower() for r in FIG['importance'][:3])}. b, two groups fit best, silhouette {s['2']:.2f}. "
+            "c, the K-means groups are almost the same as having had a sexually transmitted disease or not.")
+    t = a.t
+    heading(a, 12, 28, "a", "XGBoost: the facts that move the score")
+
+    def at(v):
+        return 236 + v / .9 * 190
+    for i, r in enumerate(FIG["importance"]):
+        y = 68 + i * 39
+        a.text(226, y + 5, NAMES[r["feature"]], 14.5, anchor="end")
+        a.box(at(0), y - 9, at(r["mean"]) - at(0), 18, t["one"])
+        a.line(at(r["range"][0]), y, at(r["range"][1]), y, t["ink"], 2)
+    a.line(at(0), 48, at(0), 446)
+    a.line(at(0), 446, at(.9), 446)
+    for v in (0, .3, .6, .9):
+        a.line(at(v), 446, at(v), 451)
+        a.text(at(v), 467, f"{v:g}", 13.5, t["soft"], anchor="middle")
+    a.text(at(.45), 489, "mean size of the SHAP value", 14, t["soft"], anchor="middle")
+
+    heading(a, 480, 28, "b", "K-means: two groups fit best")
+    for i, k in enumerate("2345"):
+        x, h = 540 + i * 84, s[k] / .7 * 130
+        a.box(x - 22, 196 - h, 44, h, t["group"] if k == "2" else t["line"])
+        a.text(x, 188 - h, f"{s[k]:.2f}", 14.5, weight=700 if k == "2" else 400, anchor="middle")
+        a.text(x, 215, f"{k} groups", 14, t["soft"], anchor="middle")
+    a.line(500, 196, 838, 196)
+    a.text(669, 238, "silhouette: higher means clearer groups", 14, t["soft"], anchor="middle")
+
+    heading(a, 480, 290, "c", "Who is in the two groups")
+    a.text(724, 322, f"low: {low['patients']}", 14.5, t["low"], 700, "end")
+    a.text(860, 322, f"high: {high['patients']}", 14.5, t["bad"], 700, "end")
+    prof = {p["feature"]: p for p in g["profile"]}
+    rows = [(NAMES[f], prof[f]["low"], prof[f]["high"]) for f in ("stds", "stds_condylomatosis", "stds_hiv")] + [("Positive biopsy", low["positive"] / low["patients"], high["positive"] / high["patients"])]
+    for i, (name, lo, hi) in enumerate(rows):
+        y, strong = 352 + i * 32 + (14 if i == 3 else 0), 700 if i == 3 else 400
+        a.text(480, y, name, 15, weight=strong)
+        for x, v, c in ((620, lo, "low"), (756, hi, "bad")):
+            a.box(x, y - 12, v * 44, 14, t[c])
+            a.text(x + 104, y, f"{v:.1%}", 15, weight=strong, anchor="end")
+    a.line(480, 432, 860, 432, t["line"])
+    a.text(480, 494, "The high-risk group is, in practice, the patients", 15, weight=700)
+    a.text(480, 514, "who have had a sexually transmitted disease.", 15, weight=700)
+    a.text(12, 542, "a: SHAP values of unseen patients, in log-odds; thin lines: the middle 95% of 50 trained models. b and c: all 858 patients.", 13.5, t["soft"])
+    return a.svg()
+
+
 def draw():
-    return {f"{f.__name__}-{m}.svg": f(m) for f in (opening, workflow, service, extension) for m in THEMES}
+    return {f"{f.__name__}-{m}.svg": f(m) for f in (opening, system, workflow, service, leakage, evaluation, decision, explain, extension) for m in THEMES}
 
 
 if __name__ == "__main__":

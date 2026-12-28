@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="552" viewBox="0 0 880 552" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" role="img" aria-labelledby="t d">
+<title id="t">What the two models look at</title>
+<desc id="d">a, XGBoost relies most on age, years of hormonal contraception, age at first intercourse. b, two groups fit best, silhouette 0.57. c, the K-means groups are almost the same as having had a sexually transmitted disease or not.</desc>
+<rect x="0.0" y="0.0" width="880.0" height="552.0" fill="#0d1117" stroke="none" stroke-width="2"/>
+<text x="12.0" y="28.0" font-size="22" font-weight="700" text-anchor="start" fill="#e6edf3">a</text>
+<text x="36.0" y="28.0" font-size="17" font-weight="700" text-anchor="start" fill="#e6edf3">XGBoost: the facts that move the score</text>
+<text x="226.0" y="73.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#e6edf3">Age</text>
+<rect x="236.0" y="59.0" width="144.4" height="18.0" fill="#3fb8cf" stroke="none" stroke-width="2"/>
+<line x1="344.4" y1="68.0" x2="416.1" y2="68.0" stroke="#e6edf3" stroke-width="2"/>
+<text x="226.0" y="112.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#e6edf3">Years of hormonal contraception</text>
+<rect x="236.0" y="98.0" width="117.4" height="18.0" fill="#3fb8cf" stroke="none" stroke-width="2"/>
+<line x1="322.6" y1="107.0" x2="390.3" y2="107.0" stroke="#e6edf3" stroke-width="2"/>
+<text x="226.0" y="151.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#e6edf3">Age at first intercourse</text>
+<rect x="236.0" y="137.0" width="116.8" height="18.0" fill="#3fb8cf" stroke="none" stroke-width="2"/>
+<line x1="320.0" y1="146.0" x2="395.5" y2="146.0" stroke="#e6edf3" stroke-width="2"/>
+<text x="226.0" y="190.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#e6edf3">Pregnancies</text>
+<rect x="236.0" y="176.0" width="81.9" height="18.0" fill="#3fb8cf" stroke="none" stroke-width="2"/>
+<line x1="292.1" y1="185.0" x2="349.3" y2="185.0" stroke="#e6edf3" stroke-width="2"/>
+<text x="226.0" y="229.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#e6edf3">Sexual partners</text>
+<rect x="236.0" y="215.0" width="54.7" height="18.0" fill="#3fb8cf" stroke="none" stroke-width="2"/>
+<line x1="273.5" y1="224.0" x2="315.2" y2="224.0" stroke="#e6edf3" stroke-width="2"/>
+<text x="226.0" y="268.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#e6edf3">Pack-years of smoking</text>
+<rect x="236.0" y="254.0" width="25.7" height="18.0" fill="#3fb8cf" stroke="none" stroke-width="2"/>
+<line x1="245.3" y1="263.0" x2="280.9" y2="263.0" stroke="#e6edf3" stroke-width="2"/>
+<text x="226.0" y="307.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#e6edf3">Any earlier diagnosis</text>
+<rect x="236.0" y="293.0" width="22.6" height="18.0" fill="#3fb8cf" stroke="none" stroke-width="2"/>
+<line x1="242.0" y1="302.0" x2="276.6" y2="302.0" stroke="#e6edf3" stroke-width="2"/>
+<text x="226.0" y="346.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#e6edf3">Any STD</text>
+<rect x="236.0" y="332.0" width="21.7" height="18.0" fill="#3fb8cf" stroke="none" stroke-width="2"/>
+<line x1="239.5" y1="341.0" x2="276.7" y2="341.0" stroke="#e6edf3" stroke-width="2"/>
+<text x="226.0" y="385.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#e6edf3">Years of smoking</text>
+<rect x="236.0" y="371.0" width="14.1" height="18.0" fill="#3fb8cf" stroke="none" stroke-width="2"/>
+<line x1="244.1" y1="380.0" x2="260.4" y2="380.0" stroke="#e6edf3" stroke-width="2"/>
+<text x="226.0" y="424.0" font-size="14.5" font-weight="400" text-anchor="end" fill="#e6edf3">Years with an IUD</text>
+<rect x="236.0" y="410.0" width="13.8" height="18.0" fill="#3fb8cf" stroke="none" stroke-width="2"/>
+<line x1="243.9" y1="419.0" x2="260.3" y2="419.0" stroke="#e6edf3" stroke-width="2"/>
+<line x1="236.0" y1="48.0" x2="236.0" y2="446.0" stroke="#a5adb7" stroke-width="1.5"/>
+<line x1="236.0" y1="446.0" x2="426.0" y2="446.0" stroke="#a5adb7" stroke-width="1.5"/>
+<line x1="236.0" y1="446.0" x2="236.0" y2="451.0" stroke="#a5adb7" stroke-width="1.5"/>
+<text x="236.0" y="467.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#a5adb7">0</text>
+<line x1="299.3" y1="446.0" x2="299.3" y2="451.0" stroke="#a5adb7" stroke-width="1.5"/>
+<text x="299.3" y="467.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#a5adb7">0.3</text>
+<line x1="362.7" y1="446.0" x2="362.7" y2="451.0" stroke="#a5adb7" stroke-width="1.5"/>
+<text x="362.7" y="467.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#a5adb7">0.6</text>
+<line x1="426.0" y1="446.0" x2="426.0" y2="451.0" stroke="#a5adb7" stroke-width="1.5"/>
+<text x="426.0" y="467.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#a5adb7">0.9</text>
+<text x="331.0" y="489.0" font-size="14" font-weight="400" text-anchor="middle" fill="#a5adb7">mean size of the SHAP value</text>
+<text x="480.0" y="28.0" font-size="22" font-weight="700" text-anchor="start" fill="#e6edf3">b</text>
+<text x="504.0" y="28.0" font-size="17" font-weight="700" text-anchor="start" fill="#e6edf3">K-means: two groups fit best</text>
+<rect x="518.0" y="89.5" width="44.0" height="106.5" fill="#b794f0" stroke="none" stroke-width="2"/>
+<text x="540.0" y="81.5" font-size="14.5" font-weight="700" text-anchor="middle" fill="#e6edf3">0.57</text>
+<text x="540.0" y="215.0" font-size="14" font-weight="400" text-anchor="middle" fill="#a5adb7">2 groups</text>
+<rect x="602.0" y="134.0" width="44.0" height="62.0" fill="#3d444d" stroke="none" stroke-width="2"/>
+<text x="624.0" y="126.0" font-size="14.5" font-weight="400" text-anchor="middle" fill="#e6edf3">0.33</text>
+<text x="624.0" y="215.0" font-size="14" font-weight="400" text-anchor="middle" fill="#a5adb7">3 groups</text>
+<rect x="686.0" y="132.2" width="44.0" height="63.8" fill="#3d444d" stroke="none" stroke-width="2"/>
+<text x="708.0" y="124.2" font-size="14.5" font-weight="400" text-anchor="middle" fill="#e6edf3">0.34</text>
+<text x="708.0" y="215.0" font-size="14" font-weight="400" text-anchor="middle" fill="#a5adb7">4 groups</text>
+<rect x="770.0" y="130.9" width="44.0" height="65.1" fill="#3d444d" stroke="none" stroke-width="2"/>
+<text x="792.0" y="122.9" font-size="14.5" font-weight="400" text-anchor="middle" fill="#e6edf3">0.35</text>
+<text x="792.0" y="215.0" font-size="14" font-weight="400" text-anchor="middle" fill="#a5adb7">5 groups</text>
+<line x1="500.0" y1="196.0" x2="838.0" y2="196.0" stroke="#a5adb7" stroke-width="1.5"/>
+<text x="669.0" y="238.0" font-size="14" font-weight="400" text-anchor="middle" fill="#a5adb7">silhouette: higher means clearer groups</text>
+<text x="480.0" y="290.0" font-size="22" font-weight="700" text-anchor="start" fill="#e6edf3">c</text>
+<text x="504.0" y="290.0" font-size="17" font-weight="700" text-anchor="start" fill="#e6edf3">Who is in the two groups</text>
+<text x="724.0" y="322.0" font-size="14.5" font-weight="700" text-anchor="end" fill="#56c47a">low: 780</text>
+<text x="860.0" y="322.0" font-size="14.5" font-weight="700" text-anchor="end" fill="#ff8a80">high: 78</text>
+<text x="480.0" y="352.0" font-size="15" font-weight="400" text-anchor="start" fill="#e6edf3">Any STD</text>
+<rect x="620.0" y="340.0" width="0.1" height="14.0" fill="#56c47a" stroke="none" stroke-width="2"/>
+<text x="724.0" y="352.0" font-size="15" font-weight="400" text-anchor="end" fill="#e6edf3">0.1%</text>
+<rect x="756.0" y="340.0" width="44.0" height="14.0" fill="#ff8a80" stroke="none" stroke-width="2"/>
+<text x="860.0" y="352.0" font-size="15" font-weight="400" text-anchor="end" fill="#e6edf3">100.0%</text>
+<text x="480.0" y="384.0" font-size="15" font-weight="400" text-anchor="start" fill="#e6edf3">Genital warts</text>
+<rect x="620.0" y="372.0" width="0.0" height="14.0" fill="#56c47a" stroke="none" stroke-width="2"/>
+<text x="724.0" y="384.0" font-size="15" font-weight="400" text-anchor="end" fill="#e6edf3">0.0%</text>
+<rect x="756.0" y="372.0" width="24.8" height="14.0" fill="#ff8a80" stroke="none" stroke-width="2"/>
+<text x="860.0" y="384.0" font-size="15" font-weight="400" text-anchor="end" fill="#e6edf3">56.4%</text>
+<text x="480.0" y="416.0" font-size="15" font-weight="400" text-anchor="start" fill="#e6edf3">HIV</text>
+<rect x="620.0" y="404.0" width="0.0" height="14.0" fill="#56c47a" stroke="none" stroke-width="2"/>
+<text x="724.0" y="416.0" font-size="15" font-weight="400" text-anchor="end" fill="#e6edf3">0.0%</text>
+<rect x="756.0" y="404.0" width="10.2" height="14.0" fill="#ff8a80" stroke="none" stroke-width="2"/>
+<text x="860.0" y="416.0" font-size="15" font-weight="400" text-anchor="end" fill="#e6edf3">23.1%</text>
+<text x="480.0" y="462.0" font-size="15" font-weight="700" text-anchor="start" fill="#e6edf3">Positive biopsy</text>
+<rect x="620.0" y="450.0" width="2.5" height="14.0" fill="#56c47a" stroke="none" stroke-width="2"/>
+<text x="724.0" y="462.0" font-size="15" font-weight="700" text-anchor="end" fill="#e6edf3">5.6%</text>
+<rect x="756.0" y="450.0" width="6.2" height="14.0" fill="#ff8a80" stroke="none" stroke-width="2"/>
+<text x="860.0" y="462.0" font-size="15" font-weight="700" text-anchor="end" fill="#e6edf3">14.1%</text>
+<line x1="480.0" y1="432.0" x2="860.0" y2="432.0" stroke="#3d444d" stroke-width="1.5"/>
+<text x="480.0" y="494.0" font-size="15" font-weight="700" text-anchor="start" fill="#e6edf3">The high-risk group is, in practice, the patients</text>
+<text x="480.0" y="514.0" font-size="15" font-weight="700" text-anchor="start" fill="#e6edf3">who have had a sexually transmitted disease.</text>
+<text x="12.0" y="542.0" font-size="13.5" font-weight="400" text-anchor="start" fill="#a5adb7">a: SHAP values of unseen patients, in log-odds; thin lines: the middle 95% of 50 trained models. b and c: all 858 patients.</text>
+</svg>

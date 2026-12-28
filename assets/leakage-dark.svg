@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="392" viewBox="0 0 880 392" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" role="img" aria-labelledby="t d">
+<title id="t">How a repeated patient inflates the score</title>
+<desc id="d">a, rows are dealt to five folds one by one, so copies of a patient are in the training part and in the test part; AUC 0.85. b, all copies of a patient stay in one fold; AUC 0.64.</desc>
+<rect x="0.0" y="0.0" width="880.0" height="392.0" fill="#0d1117" stroke="none" stroke-width="2"/>
+<text x="12.0" y="28.0" font-size="22" font-weight="700" text-anchor="start" fill="#e6edf3">a</text>
+<text x="36.0" y="28.0" font-size="17" font-weight="700" text-anchor="start" fill="#e6edf3">Rows dealt one by one</text>
+<rect x="12.0" y="64.0" width="72.0" height="150.0" fill="#ff8a80" fill-opacity="0.18"/>
+<text x="48.0" y="56.0" font-size="14" font-weight="700" text-anchor="middle" fill="#e6edf3">test</text>
+<circle cx="48.0" cy="90.0" r="15" fill="#3fb8cf" stroke="#3fb8cf" stroke-width="2"/>
+<text x="48.0" y="95.5" font-size="15" font-weight="700" text-anchor="middle" fill="#0d1117">A</text>
+<circle cx="48.0" cy="138.0" r="15" fill="#0d1117" stroke="#a5adb7" stroke-width="2"/>
+<rect x="93.0" y="64.0" width="72.0" height="150.0" fill="#a5adb7" fill-opacity="0.08"/>
+<text x="129.0" y="56.0" font-size="14" font-weight="400" text-anchor="middle" fill="#a5adb7">train</text>
+<circle cx="129.0" cy="90.0" r="15" fill="#b794f0" stroke="#b794f0" stroke-width="2"/>
+<text x="129.0" y="95.5" font-size="15" font-weight="700" text-anchor="middle" fill="#0d1117">B</text>
+<circle cx="129.0" cy="138.0" r="15" fill="#0d1117" stroke="#a5adb7" stroke-width="2"/>
+<rect x="174.0" y="64.0" width="72.0" height="150.0" fill="#a5adb7" fill-opacity="0.08"/>
+<text x="210.0" y="56.0" font-size="14" font-weight="400" text-anchor="middle" fill="#a5adb7">train</text>
+<circle cx="210.0" cy="90.0" r="15" fill="#3fb8cf" stroke="#3fb8cf" stroke-width="2"/>
+<text x="210.0" y="95.5" font-size="15" font-weight="700" text-anchor="middle" fill="#0d1117">A</text>
+<circle cx="210.0" cy="138.0" r="15" fill="#0d1117" stroke="#a5adb7" stroke-width="2"/>
+<circle cx="210.0" cy="186.0" r="15" fill="#0d1117" stroke="#a5adb7" stroke-width="2"/>
+<rect x="255.0" y="64.0" width="72.0" height="150.0" fill="#a5adb7" fill-opacity="0.08"/>
+<text x="291.0" y="56.0" font-size="14" font-weight="400" text-anchor="middle" fill="#a5adb7">train</text>
+<circle cx="291.0" cy="90.0" r="15" fill="#e3b341" stroke="#e3b341" stroke-width="2"/>
+<text x="291.0" y="95.5" font-size="15" font-weight="700" text-anchor="middle" fill="#0d1117">C</text>
+<circle cx="291.0" cy="138.0" r="15" fill="#0d1117" stroke="#a5adb7" stroke-width="2"/>
+<rect x="336.0" y="64.0" width="72.0" height="150.0" fill="#a5adb7" fill-opacity="0.08"/>
+<text x="372.0" y="56.0" font-size="14" font-weight="400" text-anchor="middle" fill="#a5adb7">train</text>
+<circle cx="372.0" cy="90.0" r="15" fill="#b794f0" stroke="#b794f0" stroke-width="2"/>
+<text x="372.0" y="95.5" font-size="15" font-weight="700" text-anchor="middle" fill="#0d1117">B</text>
+<circle cx="372.0" cy="138.0" r="15" fill="#e3b341" stroke="#e3b341" stroke-width="2"/>
+<text x="372.0" y="143.5" font-size="15" font-weight="700" text-anchor="middle" fill="#0d1117">C</text>
+<circle cx="372.0" cy="186.0" r="15" fill="#0d1117" stroke="#a5adb7" stroke-width="2"/>
+<polyline points="197.0,90.0 169.0,90.0 169.0,234.0 18.0,234.0 18.0,90.0 25.0,90.0" fill="none" stroke="#ff8a80" stroke-width="1.8"/>
+<polygon points="32.0,90.0 21.0,95.5 21.0,84.5" fill="#ff8a80"/>
+<text x="12.0" y="262.0" font-size="15" font-weight="700" text-anchor="start" fill="#ff8a80">the model has already seen patient A</text>
+<text x="12.0" y="312.0" font-size="30" font-weight="700" text-anchor="start" fill="#ff8a80">AUC 0.85</text>
+<text x="154.0" y="311.0" font-size="15" font-weight="400" text-anchor="start" fill="#a5adb7">on the same 1,221 rows</text>
+<text x="464.0" y="28.0" font-size="22" font-weight="700" text-anchor="start" fill="#e6edf3">b</text>
+<text x="488.0" y="28.0" font-size="17" font-weight="700" text-anchor="start" fill="#e6edf3">Copies kept together</text>
+<rect x="464.0" y="64.0" width="72.0" height="150.0" fill="#3fb8cf" fill-opacity="0.18"/>
+<text x="500.0" y="56.0" font-size="14" font-weight="700" text-anchor="middle" fill="#e6edf3">test</text>
+<circle cx="500.0" cy="90.0" r="15" fill="#3fb8cf" stroke="#3fb8cf" stroke-width="2"/>
+<text x="500.0" y="95.5" font-size="15" font-weight="700" text-anchor="middle" fill="#0d1117">A</text>
+<circle cx="500.0" cy="138.0" r="15" fill="#3fb8cf" stroke="#3fb8cf" stroke-width="2"/>
+<text x="500.0" y="143.5" font-size="15" font-weight="700" text-anchor="middle" fill="#0d1117">A</text>
+<circle cx="500.0" cy="186.0" r="15" fill="#0d1117" stroke="#a5adb7" stroke-width="2"/>
+<rect x="545.0" y="64.0" width="72.0" height="150.0" fill="#a5adb7" fill-opacity="0.08"/>
+<text x="581.0" y="56.0" font-size="14" font-weight="400" text-anchor="middle" fill="#a5adb7">train</text>
+<circle cx="581.0" cy="90.0" r="15" fill="#0d1117" stroke="#a5adb7" stroke-width="2"/>
+<circle cx="581.0" cy="138.0" r="15" fill="#0d1117" stroke="#a5adb7" stroke-width="2"/>
+<rect x="626.0" y="64.0" width="72.0" height="150.0" fill="#a5adb7" fill-opacity="0.08"/>
+<text x="662.0" y="56.0" font-size="14" font-weight="400" text-anchor="middle" fill="#a5adb7">train</text>
+<circle cx="662.0" cy="90.0" r="15" fill="#b794f0" stroke="#b794f0" stroke-width="2"/>
+<text x="662.0" y="95.5" font-size="15" font-weight="700" text-anchor="middle" fill="#0d1117">B</text>
+<circle cx="662.0" cy="138.0" r="15" fill="#b794f0" stroke="#b794f0" stroke-width="2"/>
+<text x="662.0" y="143.5" font-size="15" font-weight="700" text-anchor="middle" fill="#0d1117">B</text>
+<circle cx="662.0" cy="186.0" r="15" fill="#0d1117" stroke="#a5adb7" stroke-width="2"/>
+<rect x="707.0" y="64.0" width="72.0" height="150.0" fill="#a5adb7" fill-opacity="0.08"/>
+<text x="743.0" y="56.0" font-size="14" font-weight="400" text-anchor="middle" fill="#a5adb7">train</text>
+<circle cx="743.0" cy="90.0" r="15" fill="#0d1117" stroke="#a5adb7" stroke-width="2"/>
+<circle cx="743.0" cy="138.0" r="15" fill="#0d1117" stroke="#a5adb7" stroke-width="2"/>
+<rect x="788.0" y="64.0" width="72.0" height="150.0" fill="#a5adb7" fill-opacity="0.08"/>
+<text x="824.0" y="56.0" font-size="14" font-weight="400" text-anchor="middle" fill="#a5adb7">train</text>
+<circle cx="824.0" cy="90.0" r="15" fill="#e3b341" stroke="#e3b341" stroke-width="2"/>
+<text x="824.0" y="95.5" font-size="15" font-weight="700" text-anchor="middle" fill="#0d1117">C</text>
+<circle cx="824.0" cy="138.0" r="15" fill="#e3b341" stroke="#e3b341" stroke-width="2"/>
+<text x="824.0" y="143.5" font-size="15" font-weight="700" text-anchor="middle" fill="#0d1117">C</text>
+<text x="464.0" y="262.0" font-size="15" font-weight="700" text-anchor="start" fill="#3fb8cf">every tested patient is new</text>
+<text x="464.0" y="312.0" font-size="30" font-weight="700" text-anchor="start" fill="#3fb8cf">AUC 0.64</text>
+<text x="606.0" y="311.0" font-size="15" font-weight="400" text-anchor="start" fill="#a5adb7">on the same 1,221 rows</text>
+<text x="12.0" y="354.0" font-size="14" font-weight="400" text-anchor="start" fill="#a5adb7">Columns: the five folds; each takes its turn as the test. A, B and C: patients who came back. Open circles: patients seen once.</text>
+<text x="12.0" y="376.0" font-size="14" font-weight="400" text-anchor="start" fill="#a5adb7">A drawing of the idea; the two AUC values are measured. The corrected code works as in b.</text>
+</svg>

@@ -119,8 +119,8 @@ immediate colposcopy referral.
 
 ### What 43 days of running showed
 
-The service has been running in Docker on one server. Each morning it takes in 15 more rows of the dataset, as if a
-clinic had sent them. We read its log from 16 November to 28 December 2026.
+The first version of the service ran in Docker on one server. Each morning it took in 15 more rows of the dataset, as if a
+clinic had sent them. (The corrected version replaced it on 28 December 2026 and started again from day 1.) We read the old log from 16 November to 28 December 2026.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/service-dark.svg">
@@ -131,16 +131,42 @@ clinic had sent them. We read its log from 16 November to 28 December 2026.
 patients came back. From then on, one patient could be in the training part and in the test part at the same time. The
 model recognised them, and the reported score climbed.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/leakage-dark.svg">
+  <img src="assets/leakage-light.svg" width="100%" alt="Two ways to split the same 1,221 rows into five folds. a, rows dealt one by one: copies of a patient are in the training part and the test part, AUC 0.85. b, all copies of a patient kept together: every tested patient is new, AUC 0.64.">
+</picture>
+
 | How the model is tested | AUC | 95% interval |
 |---|---|---|
-| As the service does it, on 1,221 rows with repeats | 0.85 | |
+| As the old service did it, on 1,221 rows with repeats | 0.85 | |
 | The same rows, but each patient's copies kept together | 0.64 | |
 | **Each of the 858 patients once** (5-fold, 10 repeats) | **0.60** | 0.52 to 0.67 |
 | Trained on the first 600, tested on the 258 who came later | 0.63 | 0.49 to 0.76 |
 
+**What the honest score means.** We looked closer, always at patients the model had not seen:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/evaluation-dark.svg">
+  <img src="assets/evaluation-light.svg" width="100%" alt="Four charts. a, ROC curve, AUC 0.60, interval 0.52 to 0.67. b, precision-recall curve, average precision 0.13 against 0.064 by chance. c, calibration: in the highest fifth the mean score is 0.50 but 11 percent had a positive biopsy. d, AUC of random forest 0.65, XGBoost 0.60, logistic regression 0.59, and XGBoost on the 258 later patients 0.63.">
+</picture>
+
+What the XGBoost score alone would have advised:
+
+| Advice | Patients | Positive biopsies among them |
+|---|---|---|
+| Routine, 3 years | 637 | 33 (5.2%) |
+| Early, 12 months | 183 | 15 (8.2%) |
+| Refer now | 38 | 7 (18.4%) |
+
+The order is right: the more urgent the advice, the more positive biopsies. But the separation is far too weak.
+
+> [!CAUTION]
+> **33 of the 55 patients with a positive biopsy would have been told to come back in three years.** That is why this is a
+> working pipeline, not a working screening test.
+
 **The alarm that never stopped.** Up to 1,000 reference rows, Evidently uses one kind of statistical test; above that,
 another. The second kind is not suited to batches of 15. We gave it patients who had not changed at all: 0 false alarms in 40
-with 1,000 reference rows, 40 in 40 with 1,001. So the daily retraining since 20 December is a reaction to the tool, not to the patients.
+with 1,000 reference rows, 40 in 40 with 1,001. So the daily retraining from 20 December on was a reaction to the tool, not to the patients.
 
 **The groups say something, but little.** With all 858 patients in, K-means formed two groups. A positive biopsy was found in 14.1% of the
 smaller group (78 patients) and in 5.6% of the larger one (780).
@@ -151,6 +177,7 @@ no alarm. One consequence is worth knowing: without an alarm XGBoost is not retr
 
 > [!TIP]
 > Check it yourself: `python scripts/evaluate.py` takes about a minute. Numbers: [`evaluation.json`](docs/results/evaluation.json)
+> (curves and model comparison: `python scripts/figure_data.py`, [`figures.json`](docs/results/figures.json))
 > and, day by day, [`service_history.csv`](docs/results/service_history.csv) (before) and
 > [`replay_after_fixes.csv`](docs/results/replay_after_fixes.csv) (after).
 
@@ -171,6 +198,15 @@ no alarm. One consequence is worth knowing: without an alarm XGBoost is not retr
 ---
 
 ## 2. Architecture
+
+**The parts**, with the file that does each job:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/system-dark.svg">
+  <img src="assets/system-light.svg" width="100%" alt="One Docker container with four layers. Data: receive, store, clean, build features. Monitoring: compare the newest 105 patients with the reference, and decide. Learning: K-means is fitted every day; XGBoost is trained and tested only after an alarm; both are saved. Serving: load, explain with SHAP, combine, answer through FastAPI. Data, models, logs and reports are kept on the host.">
+</picture>
+
+**The two journeys** through these parts, one every day and one for each patient:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/workflow-dark.svg">
@@ -206,7 +242,7 @@ CSV is used where we need bulk read throughput and human-inspectable artefacts.
 ### 3.3 Why XGBoost
 
 - **Small dataset performance**: with ~600 training rows, gradient-boosted trees
-  consistently outperform neural networks. Deep models require far more data to
+  are usually a safer choice than neural networks. Deep models require far more data to
   avoid overfitting; XGBoost regularisation (L1/L2) handles it natively.
 - **Class imbalance**: `scale_pos_weight` (ratio of negatives to positives)
   corrects the ~6% positive rate without oversampling or SMOTE, which can
@@ -215,6 +251,11 @@ CSV is used where we need bulk read throughput and human-inspectable artefacts.
   non-negotiable property for any tool that influences clinical decision-making.
 - **Auditability**: the serialised model (`joblib`) is a single file that can
   be versioned, diffed, and loaded without a training framework.
+
+> [!NOTE]
+> **We tested this choice.** On the same folds, a random forest with fixed settings reached an AUC of 0.65 (0.57 to 0.73), XGBoost 0.60
+> (0.52 to 0.67) and logistic regression 0.59 (0.50 to 0.67). The intervals overlap, so none is clearly best, and XGBoost has no
+> advantage on this dataset. It stays because of its exact explanations; the limit is the data, not the algorithm.
 
 ### 3.4 Why both supervised AND unsupervised learning
 
@@ -230,6 +271,11 @@ The supervised and unsupervised branches answer fundamentally different question
 | K-means (unsupervised) | Which population risk group does this patient belong to? | low / moderate / high stratum |
 | Combined | What should we do? | Screening interval + action |
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/decision-dark.svg">
+  <img src="assets/decision-light.svg" width="100%" alt="a, a table of the rule: the more urgent of the K-means group and the XGBoost score sets the recall. b, a waterfall for one invented patient: eleven years of hormonal contraception adds 1.02, 6.5 pack-years 0.46, first intercourse at 17 0.40, and so on, up to a score of 0.93: refer now.">
+</picture>
+
 The two are deliberately kept separate in the codebase (`src/training/` vs `src/clustering/`) because they are fitted differently — the supervised model retrains only on drift, while the stratifier retrains on every cycle because the population distribution shifts as new patients accumulate, even when the latest batch does not show significant drift.
 
 ### 3.5 Why K-means for stratification
@@ -240,6 +286,14 @@ The two are deliberately kept separate in the codebase (`src/training/` vs `src/
 - **Precedent**: K-means-based risk stratification is established in population health literature (e.g., ACG patient risk groups, Johns Hopkins ACG system).
 
 k is selected automatically using silhouette score across k=2..5.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/explain-dark.svg">
+  <img src="assets/explain-light.svg" width="100%" alt="a, the ten facts that move the XGBoost score most: age, years of hormonal contraception, age at first intercourse, pregnancies, sexual partners, pack-years, any earlier diagnosis, any STD, years of smoking, years with an IUD. b, silhouette 0.57 for two groups and about 0.34 for three to five. c, all 78 patients in the high-risk group had an STD, against 0.1 percent of the other 780; positive biopsies 14.1 against 5.6 percent.">
+</picture>
+
+**What K-means really found.** Nobody told it what to look for, and it split the patients by one thing: whether they had ever had a sexually
+transmitted disease. All 78 patients in the high-risk group had, and only 1 of the other 780. So a single question would give almost the same groups.
 
 > [!NOTE]
 > On all 43 days the data chose **two** groups, low and high. So a 12-month recall comes only from the XGBoost score, not from K-means.
@@ -556,6 +610,7 @@ cervical-cancer-ml/
 │   ├── initial_train.py           # Bootstrap: ingest reference → train → save
 │   ├── run_pipeline.py            # Manual pipeline trigger
 │   ├── evaluate.py                # Checks the reported score and the drift alarm
+│   ├── figure_data.py             # Curves, model comparison and group profiles
 │   ├── draw_figures.py            # Draws the pictures of this page
 │   └── export_web.py              # Writes the models and the history for the website
 │
@@ -568,7 +623,7 @@ cervical-cancer-ml/
 │   └── test_api.py
 │
 ├── web/                           # The website: page, model in JavaScript, exported numbers
-├── docs/results/                  # evaluation.json, service_history.csv, replay_after_fixes.csv
+├── docs/results/                  # evaluation.json, figures.json, service_history.csv, replay_after_fixes.csv
 ├── assets/                        # Pictures, and the credits of the drawings
 │
 ├── data/
