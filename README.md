@@ -1,12 +1,12 @@
 # Cervical Cancer Risk-Based Screening — End-to-End ML Pipeline
 
 [![Live demo](https://img.shields.io/badge/live_demo-open-0b7285)](https://hash123shaikh.github.io/cervical-cancer-ml-pipeline/)
-[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-7a4fb5)](CHANGELOG.md)
+[![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-7a4fb5)](CHANGELOG.md)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-2f8f4e)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-57606a)](requirements.txt)
 [![Dataset UCI 383](https://img.shields.io/badge/dataset-UCI_383-b07a00)](https://doi.org/10.24432/C5Z310)
 
-**[Try it in your browser](https://hash123shaikh.github.io/cervical-cancer-ml-pipeline/)**: change the facts of an invented patient and watch the two models decide.
+**[Try it in your browser](https://hash123shaikh.github.io/cervical-cancer-ml-pipeline/)**: choose any of the 858 real patients, see how the two models decide, compare it with the biopsy, and change the facts to ask "what if?".
 
 ## Problem Statement
 
@@ -538,7 +538,7 @@ Tests cover:
 - `test_preprocessing.py` — `"?"` replacement, NaN-free output, stats reuse, age_group validity
 - `test_clustering.py` — group summary, valid strata, recall months per stratum
 - `test_faults.py` — one test for each fault found by running the service
-- `test_web.py` — the website gives the same scores, reasons and advice as Python, for all 858 patients and 1,000 invented ones
+- `test_web.py` — the website gives the same scores, reasons and advice as Python, for all 858 patients and 1,000 invented ones, and shows the dataset as published
 - `test_api.py` — health check, validation errors, batch predict count; model-dependent tests auto-skip if no model
 
 > [!NOTE]

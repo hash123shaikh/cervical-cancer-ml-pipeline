@@ -1,4 +1,4 @@
-"""The website must give the same answers as the pipeline. Needs a trained model and Node.js."""
+"""The website must show the dataset as published and give the same answers as the pipeline. Needs a trained model and Node.js."""
 
 import json
 import shutil
@@ -21,6 +21,30 @@ def _invented(n, stats, facts):
     rng = np.random.default_rng(7)
     return pd.DataFrame({f: rng.uniform(0, stats[f + "_cap"], n).round(1) if f + "_cap" in stats
                          else (rng.random(n) < .25).astype(float) for f in facts})
+
+
+def test_website_shows_the_dataset_and_cleans_it_like_the_pipeline(tmp_path):
+    if not RAW_CSV_PATH.exists():
+        pytest.skip("needs the dataset")
+    from scripts.export_web import export_models, export_patients
+    from src.ingestion.data_generator import _load_dataset
+    from src.preprocessing.preprocessor import load_stats, preprocess
+
+    data, raw = json.loads((ROOT / "web/data/patients.json").read_text()), _load_dataset()
+    assert data == export_patients() and len(data["rows"]) == 858
+    assert data["biopsy"] == raw["biopsy"].astype(int).tolist()
+    python = preprocess(raw, fit=False, stats=load_stats())[0][data["facts"]].astype(float)
+    (tmp_path / "model.mjs").write_text((ROOT / "web/model.js").read_text())
+    (tmp_path / "in.json").write_text(json.dumps({"model": export_models(), "data": data}))
+    (tmp_path / "run.mjs").write_text(
+        'import fs from "fs"; import { clean, prepare, recommend } from "./model.mjs";'
+        'const { model, data } = JSON.parse(fs.readFileSync(new URL("in.json", import.meta.url))), m = prepare(model);'
+        'console.log(JSON.stringify(data.rows.map(r => { const f = clean(m, Object.fromEntries(data.facts.map((n, i) => [n, r[i]])));'
+        'const a = recommend(m, f), b = recommend(m, f, false);'
+        'return { facts: data.facts.map(n => f[n]), same: a.probability === b.probability && a.final === b.final }; })));')
+    web = json.loads(subprocess.run(["node", tmp_path / "run.mjs"], capture_output=True, text=True, check=True, timeout=60).stdout)
+    assert np.abs(np.array([w["facts"] for w in web], float) - python.values).max() < 1e-3
+    assert all(w["same"] for w in web)
 
 
 @pytest.mark.parametrize("who", ["invented", "dataset"])

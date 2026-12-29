@@ -1,4 +1,4 @@
-"""Write what the website needs: the trained models and the daily history. No patient rows.
+"""Write what the website needs: the trained models, the daily history and the 858 patients of the public dataset.
 
     python scripts/export_web.py        (after scripts/initial_train.py)
 """
@@ -30,12 +30,25 @@ def export_models():
     typical = {k.rsplit("_", 1)[0]: v for k, v in stats.items() if not k.endswith("_cap")}
     return {
         "features": names, "base": base, "trees": trees, "typical": typical,
+        "caps": {k[:-4]: v for k, v in stats.items() if k.endswith("_cap")},
         "groups": {
             "mean": groups["scaler"].mean_.tolist(), "scale": groups["scaler"].scale_.tolist(),
             "centres": groups["kmeans"].cluster_centers_.tolist(),
             "names": [groups["cluster_to_stratum"][i] for i in range(groups["kmeans"].n_clusters)],
         },
     }
+
+
+def export_patients():
+    """The dataset as published (UCI 383, CC BY 4.0): the facts, null where the patient gave no answer, and the biopsy result."""
+    from config import REFERENCE_SIZE
+    from src.ingestion.data_generator import _load_dataset
+
+    people = _load_dataset()
+    facts = [c for c in people.columns if c not in ("hinselmann", "schiller", "citology", "biopsy")]
+    plain = lambda v: None if v == "?" else int(float(v)) if float(v).is_integer() else round(float(v), 4)
+    return {"facts": facts, "learned": REFERENCE_SIZE, "rows": [[plain(v) for v in r] for r in people[facts].itertuples(index=False)],
+            "biopsy": [int(v) for v in people["biopsy"]]}
 
 
 def export_history():
@@ -57,6 +70,6 @@ def export_history():
 if __name__ == "__main__":
     out = ROOT / "web/data"
     out.mkdir(parents=True, exist_ok=True)
-    for name, content in (("model", export_models()), ("history", export_history())):
+    for name, content in (("model", export_models()), ("history", export_history()), ("patients", export_patients())):
         (out / f"{name}.json").write_text(json.dumps(content, separators=(",", ":")))
         print(name, (out / f"{name}.json").stat().st_size // 1024, "KB")

@@ -14,7 +14,7 @@ from src.features.feature_engineer import engineer_features
 from src.inference.predictor import predict
 
 logger = logging.getLogger(__name__)
-app = FastAPI(title="Cervical Cancer Risk Prediction API", version="1.0.0")
+app = FastAPI(title="Cervical Cancer Risk Prediction API", version="1.1.0")
 
 class PatientFeatures(BaseModel):
     age: float = Field(..., ge=0, le=120)

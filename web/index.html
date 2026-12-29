@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
 <title>Cervical screening: two models, one recommendation</title>
-<meta name="description" content="Change the facts of an invented patient and watch two models agree on when to screen again. Then see how 43 days of running showed that the score was too good.">
+<meta name="description" content="Choose one of 858 real patients of a public dataset and see how two models decide when to screen again. Then see how 43 days of running showed that the score was too good.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='8' fill='%23007083'/%3E%3Ccircle cx='21' cy='16' r='8' fill='none' stroke='%237440ad' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<a class="skip" href="#try">Skip to the patient</a>
+<a class="skip" href="#try">Skip to the patients</a>
 <header class="top">
   <strong>Cervical screening pipeline</strong>
   <nav aria-label="Sections">
-    <a href="#try">Try a patient</a><a href="#models">Two models</a><a href="#days">43 days</a><a href="#fixes">The fixes</a>
+    <a href="#try">Patients</a><a href="#models">Two models</a><a href="#days">43 days</a><a href="#fixes">The fixes</a>
     <a href="https://github.com/hash123shaikh/cervical-cancer-ml-pipeline">Code on GitHub</a>
   </nav>
   <button id="theme" type="button">Dark</button>
@@ -25,35 +25,46 @@
 <section class="hero">
   <div>
     <h1>How soon should this patient be screened again?</h1>
-    <p class="lead">Two models look at the same patient. One scores the person, the other finds the group the person belongs to. The more urgent answer wins. Change the facts and watch the advice change.</p>
+    <p class="lead">Choose one of 858 real patients. One model scores the person, the other finds the group the person belongs to, and the more urgent answer wins.</p>
   </div>
-  <img src="visit.png" alt="Drawing of a doctor talking with a patient" width="230">
+  <img src="visit.png" alt="Drawing of a doctor talking with a patient" width="150">
 </section>
 
-<section id="try" aria-labelledby="try-title">
-  <h2 id="try-title">Try a patient</h2>
-  <p class="note"><strong>This shows how the system works. It is not medical advice.</strong> Its AUC is 0.60, a little better than a coin toss (0.50). If you have a question about your own health, please ask a doctor.</p>
-  <div class="tool">
-    <form id="facts" autocomplete="off">
-      <div class="examples" role="group" aria-label="Invented patients to start from"><span>Start from an invented patient:</span></div>
-      <div id="fields"></div>
-      <details><summary>More facts: infections and earlier diagnoses</summary><div id="more" class="switches"></div></details>
-      <p class="soft small">What you enter stays in your browser. Facts not asked here take the typical value of the 600 patients the model learned from.</p>
-      <p id="mini" aria-hidden="true"></p>
-    </form>
-    <div id="result">
-      <p class="soft">The recommendation</p>
-      <p id="advice" aria-live="polite">Loading the models</p>
-      <p id="why"></p>
-      <h3>Model score</h3>
-      <div id="gauge"></div>
-      <p class="soft small">A score for ranking patients, not a true chance: the model gives extra weight to the rare positive biopsies, which pushes scores up.</p>
-      <h3>The five strongest reasons</h3>
-      <div id="reasons"></div>
-      <p class="key small"><span class="up">raises the score</span><span class="down">lowers the score</span></p>
-      <p class="soft small">These are SHAP values. They explain the model, not the disease: a fact that raises the score does not cause cancer.</p>
-    </div>
+<section id="try" class="bench" aria-label="Choose a patient, read the facts and see the recommendation">
+  <div class="list">
+    <h2><span class="step">1</span> Choose a patient</h2>
+    <label for="which">Show</label><select id="which"></select>
+    <label for="find">Number</label><input id="find" type="search" inputmode="numeric" placeholder="1 to 858" autocomplete="off">
+    <label for="sort">Order</label><select id="sort"><option value="id">Patient number</option><option value="down">Highest score first</option><option value="up">Lowest score first</option></select>
+    <p id="count" class="soft small" aria-live="polite"></p>
+    <ul id="list" aria-label="Patients"></ul>
   </div>
+  <form id="facts" autocomplete="off">
+    <h2><span class="step">2</span> Read the facts</h2>
+    <div class="walk"><button type="button" id="previous">Previous</button><button type="button" id="next">Next</button><button type="button" id="random">Random</button></div>
+    <p id="who" aria-live="polite"></p>
+    <p id="gaps" class="soft small"></p>
+    <div id="fields"></div>
+    <details id="extra"><summary>More facts: infections and earlier diagnoses</summary><div id="more" class="switches"></div></details>
+    <p class="soft small">Change any fact to ask "what if?". Nothing you change leaves your browser.</p>
+    <button type="button" id="reset" disabled>Back to the patient's own facts</button>
+    <p id="mini" aria-hidden="true"></p>
+  </form>
+  <div id="result">
+    <h2><span class="step">3</span> See the answer</h2>
+    <p class="soft">The recommendation</p>
+    <p id="advice" aria-live="polite">Loading the models</p>
+    <p id="why"></p>
+    <p id="truth"></p>
+    <h3>Model score</h3>
+    <div id="gauge"></div>
+    <p class="soft small">For ranking patients, not a true chance: the rare positive biopsies get extra weight, which pushes scores up.</p>
+    <h3>The five strongest reasons</h3>
+    <div id="reasons"></div>
+    <p class="key small"><span class="up">raises the score</span><span class="down">lowers the score</span></p>
+    <p class="soft small">SHAP values explain the model, not the disease: a fact that raises the score does not cause cancer.</p>
+  </div>
+  <p class="note"><strong>This shows how the system works. It is not medical advice.</strong> Its AUC is 0.60, a little better than a coin toss (0.50). If you have a question about your own health, please ask a doctor.</p>
 </section>
 
 <section id="models" aria-labelledby="models-title">
@@ -83,7 +94,7 @@
 </section>
 </main>
 <footer>
-  <p>By Hasan Shaikh. Data: Cervical Cancer (Risk Factors), Hospital Universitario de Caracas, <a href="https://doi.org/10.24432/C5Z310">UCI Machine Learning Repository</a>, CC BY 4.0. The website holds the trained models and daily totals, no patient records.</p>
+  <p>By Hasan Shaikh. Data: Cervical Cancer (Risk Factors), Hospital Universitario de Caracas, <a href="https://doi.org/10.24432/C5Z310">UCI Machine Learning Repository</a>, CC BY 4.0: anonymous patients, shown as published. The number is the row in the dataset.</p>
   <p>Drawing: DBCLS, CC BY 4.0, via <a href="https://bioicons.com">Bioicons</a>, made smaller. <a href="https://github.com/hash123shaikh/cervical-cancer-ml-pipeline#what-43-days-of-running-showed">Read the full story</a>.</p>
 </footer>
 </body>

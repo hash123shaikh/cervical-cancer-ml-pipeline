@@ -1,4 +1,4 @@
-import { prepare, recommend } from "./model.js";
+import { clean, prepare, recommend } from "./model.js";
 
 const $ = id => document.getElementById(id);
 const get = async name => (await fetch(`data/${name}.json`)).json();
@@ -6,19 +6,14 @@ const get = async name => (await fetch(`data/${name}.json`)).json();
 // ---- the questions -------------------------------------------------------------------------------------------------
 // [fact, question, lowest, highest, unit]; a list inside belongs to the switch before it
 const FIELDS = [
-  ["age", "Age", 15, 60, "years"], ["num_sexual_partners", "Sexual partners so far", 1, 7, ""],
-  ["first_sexual_intercourse", "Age at first intercourse", 10, 28, "years"], ["num_of_pregnancies", "Pregnancies", 0, 6, ""],
-  ["smokes", "Smokes", [["smokes_years", "Years of smoking", 1, 19, "years"], ["smokes_packs_year", "Pack-years (packs a day × years)", 0.5, 9, ""]]],
-  ["hormonal_contraceptives", "Has used hormonal contraception", [["hormonal_contraceptives_years", "Years of hormonal contraception", 0.5, 15, "years"]]],
-  ["iud", "Has used an IUD (coil)", [["iud_years", "Years with an IUD", 0.5, 10, "years"]]],
+  ["age", "Age", 13, 84, "years"], ["num_sexual_partners", "Sexual partners so far", 1, 28, ""],
+  ["first_sexual_intercourse", "Age at first intercourse", 10, 32, "years"], ["num_of_pregnancies", "Pregnancies", 0, 11, ""],
+  ["smokes", "Smokes", [["smokes_years", "Years of smoking", 0.5, 37, "years"], ["smokes_packs_year", "Pack-years (packs a day × years)", 0.5, 37, ""]]],
+  ["hormonal_contraceptives", "Has used hormonal contraception", [["hormonal_contraceptives_years", "Years of hormonal contraception", 0.5, 30, "years"]]],
+  ["iud", "Has used an IUD (coil)", [["iud_years", "Years with an IUD", 0.5, 19, "years"]]],
 ];
 const INFECTIONS = [["stds_condylomatosis", "Genital warts"], ["stds_syphilis", "Syphilis"], ["stds_hiv", "HIV"], ["stds_hpv", "HPV infection"]];
 const DIAGNOSES = [["dx_hpv", "Earlier HPV diagnosis"], ["dx_cin", "Earlier cell changes (CIN)"], ["dx_cancer", "Earlier cancer diagnosis"]];
-const EXAMPLES = {   // invented, one for each recommendation
-  "Age 24, does not smoke": { age: 24, num_sexual_partners: 3, first_sexual_intercourse: 17, num_of_pregnancies: 2, hormonal_contraceptives: 1, hormonal_contraceptives_years: 6 },
-  "Age 33, smoked for 6 years": { age: 33, num_sexual_partners: 3, first_sexual_intercourse: 17, num_of_pregnancies: 2, smokes: 1, smokes_years: 6, smokes_packs_year: 3, hormonal_contraceptives: 1, hormonal_contraceptives_years: 2 },
-  "Age 50, smoked for 13 years": { age: 50, num_sexual_partners: 2, first_sexual_intercourse: 17, num_of_pregnancies: 3, smokes: 1, smokes_years: 13, smokes_packs_year: 6.5, hormonal_contraceptives: 1, hormonal_contraceptives_years: 11 },
-};
 const LABEL = {
   stds: "Any sexually transmitted disease", stds_number: "Number of such diseases", stds_total: "Total of such diseases", stds_num_diagnosis: "Number of STD diagnoses",
   stds_time_first_diagnosis: "Years since first STD diagnosis", stds_time_last_diagnosis: "Years since last STD diagnosis", dx: "Any earlier diagnosis",
@@ -36,25 +31,93 @@ const slider = ([name, text, low, high, unit]) => `<div class="field"><label for
 const box = ([name, text]) => `<label class="switch"><input type="checkbox" id="${name}">${text}</label>`;
 $("fields").innerHTML = FIELDS.map(f => Array.isArray(f[2]) ? `${box(f)}<div class="nested" data-for="${f[0]}">${f[2].map(slider).join("")}</div>` : slider(f)).join("");
 $("more").innerHTML = [...INFECTIONS, ...DIAGNOSES].map(box).join("");
-document.querySelector(".examples").insertAdjacentHTML("beforeend", Object.keys(EXAMPLES).map(k => `<button type="button" data-example="${k}">${k}</button>`).join(""));
 
-function fill(example) {
-  for (const box of $("facts").querySelectorAll("[type=checkbox]")) box.checked = Boolean(example[box.id]);
-  for (const [name, , low] of ranges) $(name).value = example[name] ?? low;
+// ---- the patients --------------------------------------------------------------------------------------------------
+const SHORT = { low: "3 years", moderate: "12 months", high: "refer now" };
+const WHICH = [["", "All patients", () => true], ["new", "New to the model", p => !p.learned], ["learned", "Model learned from", p => p.learned],
+  ["positive", "Biopsy positive", p => p.biopsy], ["high", "Advice: refer now", p => p.final === "high"], ["moderate", "Advice: 12 months", p => p.final === "moderate"], ["low", "Advice: 3 years", p => p.final === "low"]];
+const START = 601;   // the first patient the model has never seen
+let model, people, who, now, visible = [];
+
+function showList() {
+  const text = $("find").value.trim(), order = $("sort").value, wanted = WHICH.find(w => w[0] === $("which").value)[2];
+  visible = people.filter(p => wanted(p) && String(p.id).startsWith(text));
+  if (order !== "id") visible.sort((a, b) => (order === "up" ? 1 : -1) * (a.score - b.score));
+  $("count").textContent = visible.length ? `${visible.length} patient${visible.length > 1 ? "s" : ""}, with score and advice` : "No patient fits. Clear the number or show all patients.";
+  $("list").innerHTML = visible.map(p => `<li><button type="button" data-id="${p.id}"><span>Patient ${p.id}</span><span>${p.score.toFixed(2)}</span><span class="${p.final}">${SHORT[p.final]}</span></button></li>`).join("");
+  mark();
 }
 
-function readFacts(typical) {
-  const f = { ...typical }, on = name => $(name).checked ? 1 : 0;
-  for (const [name] of ranges) f[name] = Number($(name).value);
-  for (const [name, , inside] of FIELDS) if (Array.isArray(inside)) {
-    f[name] = on(name);
-    if (!f[name]) for (const [years] of inside) f[years] = 0;
+function mark() {   // the chosen patient, kept in view inside the list (never moving the page)
+  const list = $("list"), i = visible.indexOf(who);
+  list.querySelector("[aria-current]")?.removeAttribute("aria-current");
+  const b = who && list.querySelector(`[data-id="${who.id}"]`);
+  if (b) {
+    b.setAttribute("aria-current", "true");
+    const y = b.offsetTop - list.offsetTop;
+    if (y < list.scrollTop || y + b.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = y - list.clientHeight / 2;
   }
-  for (const [name] of [...INFECTIONS, ...DIAGNOSES]) f[name] = on(name);
-  f.stds_number = INFECTIONS.reduce((n, [name]) => n + f[name], 0);
-  f.stds = f.stds_num_diagnosis = f.stds_number ? 1 : 0;
-  f.dx = DIAGNOSES.some(([name]) => f[name]) ? 1 : 0;
-  return f;
+  $("previous").disabled = !visible.length || i === 0;
+  $("next").disabled = !visible.length || i === visible.length - 1;
+  $("random").disabled = !visible.some(p => p !== who);
+}
+
+function step(by) {
+  const i = visible.indexOf(who);
+  choose(visible[i < 0 ? 0 : Math.min(visible.length - 1, Math.max(0, i + by))]);
+}
+
+function choose(p) {
+  who = p;
+  history.replaceState(null, "", `?patient=${p.id}${location.hash}`);
+  setFacts(); mark();
+}
+
+function setFacts() {   // the patient's own answers; the typical value only where there is none
+  now = Object.fromEntries(Object.entries(model.typical).map(([name, typical]) => [name, who.facts[name] ?? typical]));
+  for (const box of $("facts").querySelectorAll("[type=checkbox]")) box.checked = Boolean(now[box.id]);
+  $("extra").open = [...INFECTIONS, ...DIAGNOSES].some(([name]) => now[name]);
+  show(false);
+}
+
+const CHILD = { smokes: ["smokes_years", "smokes_packs_year"], hormonal_contraceptives: ["hormonal_contraceptives_years"], iud: ["iud_years"] };
+function change({ target }) {
+  const name = target.id;
+  if (target.type === "range") {
+    now[name] = Number(target.value);
+    if (now.first_sexual_intercourse > now.age)       // the first cannot come after today
+      now[name === "age" ? "first_sexual_intercourse" : "age"] = now[name];
+  } else if (target.type === "checkbox") {
+    now[name] = target.checked ? 1 : 0;
+    for (const years of CHILD[name] || []) now[years] = target.checked ? who.facts[years] || 1 : 0;
+    if (INFECTIONS.some(f => f[0] === name)) {
+      now.stds_number = Math.max(0, now.stds_number + (target.checked ? 1 : -1));
+      now.stds = now.stds_number ? 1 : 0;
+      now.stds_num_diagnosis = now.stds ? Math.max(1, now.stds_num_diagnosis) : 0;
+    }
+    now.dx = DIAGNOSES.some(([d]) => now[d]) ? 1 : name.startsWith("dx_") ? 0 : now.dx;
+  } else return;
+  show(true);
+}
+
+const GAP = { smokes: "smoking", hormonal_contraceptives: "hormonal contraception", iud: "IUD", stds: "infections", num_of_pregnancies: "pregnancies",
+  num_sexual_partners: "partners", first_sexual_intercourse: "first intercourse" };
+function show(changed) {
+  for (const [name] of ranges) $(name).value = now[name];
+  for (const o of document.querySelectorAll(".field output")) {
+    const v = now[o.htmlFor.value], short = +v.toFixed(1) || (v ? "under 0.1" : 0);
+    o.textContent = `${short} ${short === 1 ? o.dataset.unit.replace("years", "year") : o.dataset.unit}`;
+  }
+  for (const n of document.querySelectorAll(".nested")) n.hidden = !now[n.dataset.for];
+  const gaps = Object.keys(GAP).filter(n => who.facts[n] === null).map(n => GAP[n]);
+  const held = ranges.filter(([n]) => now[n] > model.caps[n] + .01).map(([n, text]) => `${text.replace(/ \(.*/, "").toLowerCase()} as ${+model.caps[n].toFixed(1)}`);
+  $("who").innerHTML = `<strong>Patient ${who.id}</strong>${changed ? ", facts changed by you" : who.learned ? ". The model learned from this patient." : ". New to the model."}`;
+  $("gaps").textContent = (gaps.length ? `Not answered: ${gaps.join(", ")}. The pipeline uses the typical value there. ` : "") + (held.length ? `Very high values are limited: the models count ${held.join(", ")}.` : "");
+  $("truth").innerHTML = changed ? "The biopsy result belongs to the patient's own facts, so it is not shown now."
+    : `This patient's real biopsy was <strong>${who.biopsy ? "positive" : "negative"}</strong>. ${who.learned ? "The model saw this result while learning, so its answer looks better here than for someone new." : "The model has never seen this result."}`;
+  $("reset").disabled = !changed;
+  const facts = clean(model, now);
+  showResult(recommend(model, facts), facts);
 }
 
 // ---- the answer ----------------------------------------------------------------------------------------------------
@@ -132,45 +195,51 @@ function showDrift(h, version) {
 }
 
 // ---- start ---------------------------------------------------------------------------------------------------------
-let model;
 const themeButton = $("theme"), root = document.documentElement;
 const nameTheme = () => { themeButton.textContent = root.dataset.theme === "dark" ? "Light mode" : "Dark mode"; };
 nameTheme();
 themeButton.onclick = () => { localStorage.setItem("theme", root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"); nameTheme(); };
 
 try {
-  const [raw, history] = await Promise.all([get("model"), get("history")]);
+  const [raw, daily, data] = await Promise.all(["model", "history", "patients"].map(get));
   model = prepare(raw);
-  const update = event => {
-    if (event && Number($("first_sexual_intercourse").value) > Number($("age").value))   // the first cannot come after today
-      $(event.target.id === "age" ? "first_sexual_intercourse" : "age").value = event.target.value;
-    for (const o of document.querySelectorAll(".field output")) o.textContent = `${$(o.htmlFor.value).value} ${o.dataset.unit}`;
-    for (const n of document.querySelectorAll(".nested")) n.hidden = !$(n.dataset.for).checked;
-    if (event) for (const b of document.querySelectorAll("[data-example]")) b.setAttribute("aria-pressed", false);
-    const facts = readFacts(model.typical);
-    showResult(recommend(model, facts), facts);
+  people = data.rows.map((row, i) => {
+    const facts = Object.fromEntries(data.facts.map((name, k) => [name, row[k]])), r = recommend(model, clean(model, facts), false);
+    return { id: i + 1, facts, biopsy: data.biopsy[i], learned: i < data.learned, score: r.probability, final: r.final };
+  });
+  $("which").innerHTML = WHICH.map(([key, name, wanted]) => `<option value="${key}">${name} (${people.filter(wanted).length})</option>`).join("");
+  $("which").onchange = $("sort").onchange = $("find").oninput = showList;
+  $("find").onkeydown = e => { if (e.key === "Enter" && visible.length) choose(visible.find(p => String(p.id) === e.target.value.trim()) || visible[0]); };
+  $("list").onclick = e => { const b = e.target.closest("button"); if (b) choose(people[b.dataset.id - 1]); };
+  $("list").onkeydown = e => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault(); step(e.key === "ArrowDown" ? 1 : -1);
+    $("list").querySelector("[aria-current]")?.focus({ preventScroll: true });
   };
-  const start = name => { fill(EXAMPLES[name]); update(); for (const b of document.querySelectorAll("[data-example]")) b.setAttribute("aria-pressed", b.dataset.example === name); };
-  $("facts").addEventListener("input", update);
+  $("previous").onclick = () => step(-1);
+  $("next").onclick = () => step(1);
+  $("random").onclick = () => { const others = visible.filter(p => p !== who); choose(others[Math.floor(Math.random() * others.length)]); };
+  $("reset").onclick = setFacts;
+  $("facts").addEventListener("input", change);
   $("facts").addEventListener("submit", e => e.preventDefault());
-  for (const b of document.querySelectorAll("[data-example]")) b.onclick = () => start(b.dataset.example);
-  start(Object.keys(EXAMPLES).at(-1));
+  who = people[new URLSearchParams(location.search).get("patient") - 1] || people[START - 1];
+  showList(); choose(who);
 
   let timer = null;
   const stop = () => { clearInterval(timer); timer = null; $("play").textContent = "Play"; };
-  $("day").oninput = () => { stop(); showDay(history, Number($("day").value)); };
+  $("day").oninput = () => { stop(); showDay(daily, Number($("day").value)); };
   $("play").onclick = () => {
     if (timer) return stop();
     let day = Number($("day").value) % days;
     $("play").textContent = "Pause";
-    timer = setInterval(() => { showDay(history, ++day); if (day >= days) stop(); }, 220);
+    timer = setInterval(() => { showDay(daily, ++day); if (day >= days) stop(); }, 220);
   };
-  showDay(history, days);
-  showDrift(history, "before");
-  phone.onchange = () => { showDay(history, Number($("day").value)); showDrift(history, document.querySelector("[data-version][aria-pressed=true]").dataset.version); };
-  for (const b of document.querySelectorAll("[data-version]")) b.onclick = () => showDrift(history, b.dataset.version);
-  $("table").innerHTML = `<table><thead><tr><th>Day</th><th>Rows</th><th>Reported AUC</th><th>Changed, before</th><th>Changed, after</th></tr></thead><tbody>${history.before.map((r, i) => {
-    const a = history.after[i], share = d => d ? d.drift === null ? "no new patients" : `${(d.drift * 100).toFixed(0)}%${d.alarm ? ", alarm" : ""}` : "";
+  showDay(daily, days);
+  showDrift(daily, "before");
+  phone.onchange = () => { showDay(daily, Number($("day").value)); showDrift(daily, document.querySelector("[data-version][aria-pressed=true]").dataset.version); };
+  for (const b of document.querySelectorAll("[data-version]")) b.onclick = () => showDrift(daily, b.dataset.version);
+  $("table").innerHTML = `<table><thead><tr><th>Day</th><th>Rows</th><th>Reported AUC</th><th>Changed, before</th><th>Changed, after</th></tr></thead><tbody>${daily.before.map((r, i) => {
+    const a = daily.after[i], share = d => d ? d.drift === null ? "no new patients" : `${(d.drift * 100).toFixed(0)}%${d.alarm ? ", alarm" : ""}` : "";
     return `<tr><td>${i + 1}, ${dateOf(r.date)}</td><td>${r.rows}</td><td>${r.auc?.toFixed(2) ?? ""}</td><td>${share(r)}</td><td>${share(a)}</td></tr>`; }).join("")}</tbody></table>`;
 } catch (error) {
   console.error(error);

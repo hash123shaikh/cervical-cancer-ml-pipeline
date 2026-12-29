@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0, 29 December 2026
+
+**Added**
+- The website shows the 858 real patients of the public dataset instead of three invented ones: a list with search, groups and order by score, buttons for previous, next and random, and a link for each patient
+- Each patient's real biopsy result next to the recommendation, and whether the model learned from this patient
+- Unanswered questions and limited extreme values are named, and handled as in the daily pipeline
+- A test that the website shows the dataset as published and cleans it like the pipeline
+
+The model and all results are the same as in 1.0.0.
+
 ## 1.0.0, 29 December 2026
 
 The first official version.

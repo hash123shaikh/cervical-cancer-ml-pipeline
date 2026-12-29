@@ -6,6 +6,14 @@ const INFECTIONS = ["condylomatosis", "cervical_condylomatosis", "vaginal_condyl
 const URGENCY = ["low", "moderate", "high"];
 export const ADVICE = { low: "Routine 3-year recall", moderate: "Early 12-month recall", high: "Immediate colposcopy referral" };
 
+/** Facts as the daily pipeline cleans them: no answer becomes the typical value, extreme values are held at the 99% limit. */
+export function clean(model, facts) {
+  return Object.fromEntries(Object.entries(model.typical).map(([name, typical]) => {
+    const value = facts[name] ?? typical;
+    return [name, name in model.caps ? Math.min(value, model.caps[name]) : value];
+  }));
+}
+
 /** The 32 facts, plus the 5 that the pipeline builds from them. */
 export function withBuiltFeatures(f) {
   return {
@@ -34,11 +42,12 @@ export function prepare(model) {
 
 const WEIGHT = [[], [1], [1 / 2, 1 / 2], [1 / 3, 1 / 6, 1 / 3], [1 / 4, 1 / 12, 1 / 12, 1 / 4]]; // Shapley: by number of players, then of the others present
 
-/** XGBoost score, and the exact SHAP value of every feature. */
-export function score(model, x) {
+/** XGBoost score, and (if asked) the exact SHAP value of every feature. */
+export function score(model, x, explain = true) {
   let total = Math.log(model.base / (1 - model.base));
   const reasons = new Array(x.length).fill(0);
   for (const { score: leaf, path } of model.leaves) {
+    if (!explain) { if (path.every(q => (x[q.feature] < q.limit) === q.below)) total += leaf; continue; }
     const players = new Map();
     for (const q of path) {
       const p = players.get(q.feature) || { known: 1, unknown: 1 };
@@ -69,10 +78,10 @@ export function group({ groups }, x) {
 }
 
 /** One patient: both models, then the more urgent of the two. */
-export function recommend(model, facts) {
+export function recommend(model, facts, explain = true) {
   const all = withBuiltFeatures(facts);
   const x = model.features.map(name => all[name]);
-  const { probability, reasons } = score(model, x.map(Math.fround));
+  const { probability, reasons } = score(model, x.map(Math.fround), explain);
   const risk = probability >= 0.6 ? "high" : probability >= 0.3 ? "moderate" : "low";
   const near = group(model, x);
   const final = URGENCY.indexOf(risk) > URGENCY.indexOf(near.name) ? risk : near.name;
