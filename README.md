@@ -1,5 +1,11 @@
 # Cervical Cancer Risk-Based Screening — End-to-End ML Pipeline
 
+[![Live demo](https://img.shields.io/badge/live_demo-open-0b7285)](https://hash123shaikh.github.io/cervical-cancer-ml-pipeline/)
+[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-7a4fb5)](CHANGELOG.md)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-2f8f4e)](LICENSE)
+[![Python 3.11](https://img.shields.io/badge/python-3.11-57606a)](requirements.txt)
+[![Dataset UCI 383](https://img.shields.io/badge/dataset-UCI_383-b07a00)](https://doi.org/10.24432/C5Z310)
+
 **[Try it in your browser](https://hash123shaikh.github.io/cervical-cancer-ml-pipeline/)**: change the facts of an invented patient and watch the two models decide.
 
 ## Problem Statement
@@ -583,6 +589,8 @@ cervical-cancer-ml/
 ├── docker-compose.yml
 ├── entrypoint.sh                  # Bootstrap on first run, then start API
 ├── Makefile
+├── LICENSE, CITATION.cff         # MIT licence; how to cite
+├── CHANGELOG.md                  # What changed in each version
 │
 ├── src/
 │   ├── ingestion/
@@ -760,6 +768,11 @@ on Pattern Recognition and Image Analysis. Springer, Cham.
 
 Fernandes, K., Cardoso, J., & Fernandes, J. (2017). *Cervical Cancer (Risk Factors)* [Dataset]. UCI Machine
 Learning Repository. <https://doi.org/10.24432/C5Z310>. Licence: CC BY 4.0.
+
+**Cite this project**: use "Cite this repository" on the GitHub page, or [`CITATION.cff`](CITATION.cff). What changed in each version: [`CHANGELOG.md`](CHANGELOG.md).
+
+**Licence**: the code is free to use under the [MIT licence](LICENSE); please keep the author's name. The dataset and the visit drawing are
+CC BY 4.0, the website's font is under the SIL Open Font License ([credits](assets/drawings/README.md)).
 
 ---
 

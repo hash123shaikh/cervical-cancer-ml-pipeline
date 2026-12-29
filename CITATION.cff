@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Cervical Cancer Risk-Based Screening: End-to-End ML Pipeline"
+abstract: "An end-to-end machine learning pipeline for risk-based cervical screening. XGBoost with SHAP scores each patient, K-means finds the risk group, and the more urgent of the two sets the recall. Includes a FastAPI service with daily drift monitoring and a website that runs both models in the browser."
+authors:
+  - family-names: Shaikh
+    given-names: Hasan
+version: 1.0.0
+date-released: 2026-12-29
+license: MIT
+repository-code: "https://github.com/hash123shaikh/cervical-cancer-ml-pipeline"
+url: "https://hash123shaikh.github.io/cervical-cancer-ml-pipeline/"
+keywords:
+  - cervical cancer
+  - cancer screening
+  - risk stratification
+  - machine learning
+  - XGBoost
+  - SHAP
+  - K-means
+  - drift detection
+  - data leakage
+  - MLOps
+references:
+  - type: data
+    title: "Cervical Cancer (Risk Factors)"
+    authors:
+      - family-names: Fernandes
+        given-names: Kelwin
+      - family-names: Cardoso
+        given-names: Jaime
+      - family-names: Fernandes
+        given-names: Jessica
+    year: 2017
+    publisher:
+      name: "UCI Machine Learning Repository"
+    doi: 10.24432/C5Z310
