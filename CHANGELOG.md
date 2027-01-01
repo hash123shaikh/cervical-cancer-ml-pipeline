@@ -4,6 +4,7 @@
 
 **Changed**
 - The website shows one numbered step at a time, with Back and Next buttons, and has the look of the portfolio. Nothing was removed: the filters open with one click, and old links still work.
+- Every step of the website explains what you see, how to read it, what was found and what to keep in mind, with the technical words in plain language.
 
 Data, models and results are unchanged.
 

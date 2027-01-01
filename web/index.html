@@ -36,6 +36,8 @@
   <img src="visit.png" alt="Drawing of a doctor talking with a patient" width="150">
 </section>
 
+<p class="opening" data-in="try">Screening programs look for early changes in the cervix, the neck of the womb. They cannot see everyone equally often, so someone has to decide who comes back soon and who can wait. This page shows how a computer system would make that choice for 858 real, anonymous patients from a hospital in Caracas, Venezuela. It also lets you compare each answer with the patient's real biopsy result.</p>
+<p class="opening" data-in="what-if">The first page showed the answer for a patient as recorded. Here you can change the facts of that patient and see which changes move the answer and which do not. This tests the model, not the person: it shows what the system has learned to react to.</p>
 <section id="try" data-in="try what-if" class="bench" aria-label="Choose a patient, read the facts and see the recommendation">
   <div class="list" data-in="try">
     <h2>Choose a patient</h2>
@@ -77,22 +79,81 @@
   </div>
   <p class="note"><strong>This shows how the system works. It is not medical advice.</strong> Its AUC is 0.60, a little better than a coin toss (0.50). If you have a question about your own health, please ask a doctor.</p>
 </section>
+<section class="explain" data-in="what-if" aria-label="Explanation">
+  <div>
+    <article><h3>What you can do here</h3><p>Move the sliders for age, partners, age at first intercourse and pregnancies. Switch smoking, hormonal contraception or an IUD (a coil in the womb that prevents pregnancy) on, and sliders for the years appear. "More facts" holds four infections and three earlier diagnoses. Both models calculate again in your browser after every change. The biopsy result disappears, because it belongs only to the real facts. "Back to the patient's own facts" restores everything.</p></article>
+    <article><h3>Try this with patient 601</h3><p>The recorded facts give a score of 0.01 and routine recall (the next screening in 3 years). Move the age at first intercourse from 21 to 17, and the score rises to 0.22, still routine. Go back, then switch on "Genital warts". The score is again only 0.22, but the advice jumps to colposcopy referral. The reason is the second model: one recorded infection moves this patient into its high-risk group. This is a habit of the model, not a medical rule about warts.</p></article>
+    <article><h3>Why some sliders seem stuck</h3><p>The pipeline limits extreme values to a level that 99% of the first 600 patients do not exceed. Every age above 45 counts as 45, more than 7 partners count as 7, and more than 15 years of hormonal contraception count as 15. Moving a slider beyond its limit changes nothing. The score can also move in jumps, because decision trees ask yes-or-no questions such as "is the value below this limit?"</p></article>
+    <article><h3>Keep in mind</h3><p>Please do not enter your own facts to learn about your health: the answer would not be reliable, whether it sounds calming or alarming. The model found patterns in only 600 patients, and patterns are not causes. Missing answers are filled with the typical value: the median for numbers, the most common answer for yes-or-no facts. None of the 600 had a recorded HPV infection, so XGBoost learned nothing from that fact.</p></article>
+  </div>
+  <dl>
+    <div><dt>Median</dt><dd>The middle value when all patients are sorted by that fact.</dd></div>
+    <div><dt>Pack-years</dt><dd>Packs of cigarettes smoked per day, multiplied by the number of years of smoking.</dd></div>
+    <div><dt>HPV</dt><dd>Human papillomavirus, a very common virus. Most infections clear by themselves; some that last for years can lead to cervical cancer.</dd></div>
+    <div><dt>CIN</dt><dd>Changed cells on the surface of the cervix. This is not cancer; some changes go away by themselves, others can become cancer if they are not treated.</dd></div>
+  </dl>
+</section>
+<section class="explain" data-in="try" aria-label="Explanation">
+  <div>
+    <article><h3>What you can do here</h3><p>Pick a patient from the list, type a row number, or press Previous, Next or Random. Each line shows the patient number, the model score and the advice: screen again in 3 years, in 12 months, or refer now for a closer examination (colposcopy). Under "Filter and sort" you can show only patients with a positive biopsy, only patients new to the model, or start with the highest scores. The page opens with patient 601, the first one the model never learned from.</p></article>
+    <article><h3>How to read the answer</h3><p>The large colored line is the recommendation: green for routine, amber for early, red for referral. The dot on the scale is the score, from 0 to 1, of the first model, named XGBoost. Below 0.3 counts as low, from 0.3 as moderate and from 0.6 as high. In the reasons, orange bars to the right push the score up and blue bars to the left pull it down. A longer bar means a stronger effect for this patient.</p></article>
+    <article><h3>What the data hold</h3><p>Each patient has 32 facts, such as age, pregnancies, smoking, contraception, infections and earlier diagnoses. Only 55 of the 858 biopsies (6.4%) were positive. Many answers are missing: 26 of the 32 facts have gaps. Three other tests (Hinselmann and Schiller, two ways of looking at the cervix, and cytology, a cell sample) were kept out, because their results come from the same visit and are not known beforehand.</p></article>
+    <article><h3>Keep in mind</h3><p>The model learned from the biopsy results of patients 1 to 600. The system refers 35 of their 36 positive biopsies, but that is no measure of quality: it had seen the answers. Among the 258 patients it never saw, it refers only 9 of 19 positive biopsies, and 8 get the 3-year advice. It also refers 28 new patients whose biopsy was negative. The honest AUC is 0.60; a coin toss gives 0.50. So "3 years" does not mean healthy, and "refer now" does not mean cancer.</p></article>
+  </div>
+  <dl>
+    <div><dt>Biopsy</dt><dd>A small piece of tissue is taken and examined under a microscope; here its result is what the model tries to predict. A positive result means that the examination found something abnormal; it does not always mean cancer.</dd></div>
+    <div><dt>Colposcopy</dt><dd>An examination in which a doctor looks at the cervix through a magnifying instrument.</dd></div>
+    <div><dt>AUC</dt><dd>The chance that a randomly chosen patient with a positive biopsy gets a higher score than a randomly chosen patient with a negative one.</dd></div>
+    <div><dt>SHAP value</dt><dd>The share of one patient's score that is credited to one fact, measured against the model's average answer.</dd></div>
+  </dl>
+</section>
 
+<p class="opening" data-in="models">On the page before, one switch could change the advice to referral while the score stayed low. This page explains why: two separate models look at the same patient, and a simple rule combines them. The three boxes always show the patient and the facts you chose last.</p>
 <section id="models" data-in="models" aria-labelledby="models-title">
   <h2 id="models-title">Two models, one answer</h2>
   <p class="lead">For the patient you chose, right now:</p>
   <div id="fusion"></div>
 </section>
+<section class="explain" data-in="models" aria-label="Explanation">
+  <div>
+    <article><h3>How XGBoost scores the person</h3><p>XGBoost learned from patients whose biopsy result was known. It builds 200 small trees one after another, each at most four questions deep, and each new tree corrects part of the remaining error. It sees 37 values: the 32 facts and 5 built from them, such as an age group and the total number of infections. Positive biopsies are rare, so each one counts about 16 times as much as a negative one during learning.</p></article>
+    <article><h3>How K-means finds the group</h3><p>K-means puts all 37 values on a common scale and sorts patients by similarity. In the middle box, the purple dot lies between the green low-risk center and the red high-risk center; the nearer center wins. The method tried two to five groups, and two fitted best (with all 858 patients, silhouette 0.57, against about 0.34 for more groups). The biopsies were used only afterward, to decide which group is called high risk.</p></article>
+    <article><h3>What we found</h3><p>The two groups differ in almost one thing only: a recorded sexually transmitted disease. With all 858 patients, all 78 in the high-risk group had one, against 1 of the other 780. So one question would give nearly the same groups, and "high risk" is only a label: most patients in that group had a negative biopsy. Also, XGBoost has no proven advantage here. On the same test, a random forest reached an AUC of 0.65, XGBoost 0.60 and logistic regression 0.59, and their ranges of uncertainty overlap.</p></article>
+    <article><h3>What the rule does</h3><p>Taking the more urgent answer is a cautious choice: it accepts more referrals in order to miss fewer patients. On this website 130 of the 858 patients get the advice to refer now, and 62 of them only because of their group. With two groups there is no middle one, so the 12-month advice can come only from the XGBoost score. The rule cannot repair weak models; it only combines them.</p></article>
+  </div>
+  <dl>
+    <div><dt>XGBoost</dt><dd>A method that adds up many small decision trees to predict an outcome from known examples.</dd></div>
+    <div><dt>K-means</dt><dd>A method that divides patients into groups of similar people without being told any outcome.</dd></div>
+    <div><dt>Silhouette</dt><dd>A measure from -1 to 1 of how clearly groups are separated; higher is clearer.</dd></div>
+    <div><dt>Random forest</dt><dd>A method that averages many decision trees, each grown on a random part of the data.</dd></div>
+    <div><dt>Logistic regression</dt><dd>A classic statistical method that turns a weighted sum of facts into a probability.</dd></div>
+  </dl>
+</section>
 
+<p class="opening" data-in="days">The pages before show the system at one moment. A real service runs every day, so we let it run and read its log. It worked without a failed run for 43 days, yet the quality score it reported about itself became wrong, and this page shows how.</p>
 <section id="days" data-in="days" aria-labelledby="days-title">
   <h2 id="days-title">43 days of running, and a score that was too good</h2>
-  <p class="lead">The service ran every morning from 16 November to 28 December 2026 and took in 15 more rows each day. After day 18 there were no new patients left, so the same ones came back. Move through the days.</p>
+  <p class="lead">The service ran every morning from 16 November to 28 December 2026 and took in 15 more rows each day, except on days 18 and 36, when only 3 were left. After day 18 there were no new patients left, so the same ones came back. Move through the days.</p>
   <div class="day"><button id="play" type="button">Play</button><label for="day">Day <output id="day-number">43</output></label><input id="day" type="range" min="1" max="43" value="43"></div>
   <p id="day-text" aria-live="polite"></p>
   <figure id="score-chart"></figure>
   <p class="soft small">AUC says how well a score ranks patients: 0.5 is a coin toss, 1 is perfect. A dot is a day on which XGBoost was retrained and tested again.</p>
 </section>
+<section class="explain" data-in="days" aria-label="Explanation">
+  <div>
+    <article><h3>How to read the chart</h3><p>The horizontal axis is the day, the vertical axis the AUC. The red line with dots is the score the service reported. The blue-green line marks 0.60, the honest result, and the pale band around it is the 95% interval, 0.52 to 0.67. The shaded area from day 19 on marks the days when known patients came back. Press Play or move the slider to see the days one by one.</p></article>
+    <article><h3>What happened</h3><p>The service started with 600 patients and received 258 more in small daily batches. They were used up on day 18. The demo stream then began again with the same people: a second time from day 19 to day 36, and a third time from day 37. The reported score was 0.51, 0.52 and 0.58 on days 4, 10 and 16. On day 34 it was suddenly 0.75, and on day 43 it was 0.85.</p></article>
+    <article><h3>Why 0.85 is wrong</h3><p>A fair test uses patients the model has not seen. Here, copies of one patient could land both in the learning part and in the test part, so the model recognized the patient instead of judging the risk. We repeated the test on the same 1,221 rows (858 patients plus their copies) but kept all copies of a patient together. The AUC fell from 0.85 to 0.64. With each of the 858 patients used once, it is 0.60.</p></article>
+    <article><h3>What 0.60 means</h3><p>This is a weak result. In the honest test, the XGBoost score alone would have told 33 of the 55 patients with a positive biopsy to come back in three years. That is why this is a working pipeline but not a working screening test. Trained on the first 600 patients and tested on the 258 later ones, the AUC was 0.63, with a wide interval from 0.49 to 0.76 that includes pure chance.</p></article>
+  </div>
+  <dl>
+    <div><dt>95% interval</dt><dd>The range in which the true value plausibly lies, given how few patients there are; here found by drawing the patients again at random 2,000 times.</dd></div>
+    <div><dt>Cross-validation</dt><dd>The data are cut into parts, here five, and each part is tested by a model that learned from the others; the honest test repeats this 10 times.</dd></div>
+    <div><dt>Data leakage</dt><dd>Information from the test reaches the model during learning, which makes the score look better than it is.</dd></div>
+  </dl>
+</section>
 
+<p class="opening" data-in="fixes">The same 43 days revealed a second fault. The service checks every day whether its patients still look like the ones it learned from, and this alarm began to ring every day for no good reason. Here you can compare the daily check before and after we repaired the code.</p>
 <section id="fixes" data-in="fixes" aria-labelledby="fixes-title">
   <h2 id="fixes-title">The alarm that never stopped, before and after the fix</h2>
   <p class="lead">Each day the service asks whether the patients have changed. More than 15% of the features changed means an alarm.</p>
@@ -102,6 +163,19 @@
   <p id="drift-text" aria-live="polite"></p>
   <figure id="drift-chart"></figure>
   <details><summary>Show the daily numbers as a table</summary><div id="table" class="scroll"></div></details>
+</section>
+<section class="explain" data-in="fixes" aria-label="Explanation">
+  <div>
+    <article><h3>How to read the chart</h3><p>Each bar is one day. Its height is the share of the 37 features (the values the models use) that the check called changed. The dashed line is the limit of 15%, so an alarm needs at least 6 changed features. Red bars are alarms, gray bars are not. Use the two buttons to switch between the old and the corrected code. Open "Show the daily numbers as a table" for the exact values; the corrected check ends on day 18, when the new patients run out.</p></article>
+    <article><h3>What went wrong</h3><p>The checking tool, Evidently, uses one kind of statistical test for up to 1,000 reference rows and another kind above that. Until day 34 there were only four single alarms. On day 35 the reference held 1,098 rows, and the alarm rang on all 9 remaining days, with 41% to 62% of the features called changed. We checked this with batches of 15 drawn from the reference itself: 0 false alarms in 40 with 1,000 rows, 40 in 40 with 1,001.</p></article>
+    <article><h3>What we changed</h3><p>The check now always uses the Kolmogorov-Smirnov test and compares the newest 105 patients, about one week, instead of 15. The patient stream stops after the last patient, and identical rows stay together when the model is tested. The service also loads a retrained model at once and lists the names of the changed features. Each of these faults has its own automatic test. In a replay with the new code, the highest bar is 8% and no alarm rings.</p></article>
+    <article><h3>Keep in mind</h3><p>Every alarm also retrained XGBoost, so the false alarms caused needless retraining. Without alarms, the service now keeps the model from the first 600 patients. The fixes make the numbers honest; they do not make the model better. The check also has limits: it can miss a small change in a yes-or-no fact, and it does not notice when the link between facts and biopsy changes. Better results need better data, above all a current HPV test.</p></article>
+  </div>
+  <dl>
+    <div><dt>Drift</dt><dd>New patients differ from the patients the model learned from, so old patterns may no longer fit.</dd></div>
+    <div><dt>Reference</dt><dd>The earlier patients that the newest ones are compared with: at first 600 rows, and after each retraining all rows held at that time.</dd></div>
+    <div><dt>Kolmogorov-Smirnov test</dt><dd>A statistical test that compares how the values of two groups are spread.</dd></div>
+  </dl>
 </section>
 </main>
 <script src="steps.js"></script>

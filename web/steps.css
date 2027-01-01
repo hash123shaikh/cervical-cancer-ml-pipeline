@@ -69,3 +69,12 @@ footer { font-size: .95rem; }
 [data-step="what-if"] #result .halves { grid-template-columns: minmax(0, 1fr); } [data-step="what-if"] #result .halves h3:first-child { margin-top: 1.5rem; }
 #advice { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; } #who { margin-bottom: 1rem; } #day-text, #drift-text { min-height: 3.2em; }
 @media (max-width: 800px) { .bench, [data-step="what-if"] .bench, #result .halves { grid-template-columns: minmax(0, 1fr); } #result .halves h3:first-child { margin-top: 1.5rem; } }
+
+/* explanations */
+.opening { font-size: 1.12rem; line-height: 1.6; max-width: 50rem; margin: 0 0 1.25rem; }
+.explain { background: color-mix(in oklab, var(--brand) 7%, var(--page)); border: 1px solid color-mix(in oklab, var(--brand) 28%, var(--page)); border-radius: 10px; padding: clamp(1.1rem, 2.6vw, 1.9rem); margin: 1.25rem 0; }
+.explain > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 2.75rem; }
+.explain h3 { font-family: "Source Serif 4", Georgia, serif; font-size: 1.2rem; font-weight: 600; color: var(--brand); margin: 0 0 .35rem; } .explain p { margin: 0; line-height: 1.6; }
+.explain dl { margin: 1.5rem 0 0; padding-top: 1.1rem; border-top: 1px solid color-mix(in oklab, var(--brand) 28%, var(--page)); display: grid; gap: .5rem; } .explain dl div { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 0 1.25rem; }
+.explain dt { font-weight: 700; } .explain dd { margin: 0; line-height: 1.5; }
+@media (max-width: 700px) { .explain > div, .explain dl div { grid-template-columns: minmax(0, 1fr); } }
