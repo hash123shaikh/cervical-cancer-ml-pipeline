@@ -5,12 +5,13 @@ An interactive page at <https://hash123shaikh.github.io/cervical-cancer-ml-pipel
 | File | What it holds |
 |---|---|
 | `index.html`, `style.css`, `theme.js` | the page, its look, light and dark |
+| `steps.js`, `steps.css` | one numbered step at a time, with Back and Next; fonts and colors of the portfolio. Without JavaScript all steps are on one page |
 | `app.js` | patient list, sliders, charts and texts |
 | `model.js` | the pipeline's decision: cleaning, features, XGBoost score, SHAP reasons, K-means group, recommendation |
 | `data/model.json` | trees, group centres and typical values, from the first 600 patients |
 | `data/patients.json` | the 32 facts of each patient (`null`: no answer) and the biopsy result; the first 600 trained the model |
 | `data/history.json` | daily totals of the running service, before and after the fixes |
-| `visit.png`, `fonts/` | drawing (DBCLS, CC BY 4.0) and font (Schibsted Grotesk, OFL) |
+| `visit.png`, `fonts/` | drawing (DBCLS, CC BY 4.0) and fonts (Source Serif 4, Source Sans 3, Schibsted Grotesk, OFL) |
 
 **Look at it:** `python -m http.server 8080 --directory web`, then open <http://localhost:8080>.
 

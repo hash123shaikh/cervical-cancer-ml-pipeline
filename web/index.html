@@ -8,21 +8,27 @@
 <meta name="description" content="Choose one of 858 real patients of a public dataset and see how two models decide when to screen again. Then see how 43 days of running showed that the score was too good.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='8' fill='%23007083'/%3E%3Ccircle cx='21' cy='16' r='8' fill='none' stroke='%237440ad' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="steps.css">
 <script src="theme.js"></script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <a class="skip" href="#try">Skip to the patients</a>
 <header class="top">
+  <a class="home" href="https://hash123shaikh.github.io/projects/">All projects</a>
   <strong>Cervical screening pipeline</strong>
-  <nav aria-label="Sections">
-    <a href="#try">Patients</a><a href="#models">Two models</a><a href="#days">43 days</a><a href="#fixes">The fixes</a>
-    <a href="https://github.com/hash123shaikh/cervical-cancer-ml-pipeline">Code on GitHub</a>
-  </nav>
+  <a href="https://github.com/hash123shaikh/cervical-cancer-ml-pipeline">Code on GitHub</a>
   <button id="theme" type="button">Dark</button>
 </header>
+<nav class="steps" aria-label="Steps"><ol>
+  <li><a href="#try"><b>1</b><span>Patient</span></a></li>
+  <li><a href="#what-if"><b>2</b><span>What if?</span></a></li>
+  <li><a href="#models"><b>3</b><span>Two models</span></a></li>
+  <li><a href="#days"><b>4</b><span>43 days</span></a></li>
+  <li><a href="#fixes"><b>5</b><span>The alarm</span></a></li>
+</ol></nav>
 <main>
-<section class="hero">
+<section class="hero" data-in="try">
   <div>
     <h1>How soon should this patient be screened again?</h1>
     <p class="lead">Choose one of 858 real patients. One model scores the person, the other finds the group the person belongs to, and the more urgent answer wins.</p>
@@ -30,19 +36,19 @@
   <img src="visit.png" alt="Drawing of a doctor talking with a patient" width="150">
 </section>
 
-<section id="try" class="bench" aria-label="Choose a patient, read the facts and see the recommendation">
-  <div class="list">
-    <h2><span class="step">1</span> Choose a patient</h2>
-    <label for="which">Show</label><select id="which"></select>
-    <label for="find">Number</label><input id="find" type="search" inputmode="numeric" placeholder="1 to 858" autocomplete="off">
-    <label for="sort">Order</label><select id="sort"><option value="id">Patient number</option><option value="down">Highest score first</option><option value="up">Lowest score first</option></select>
+<section id="try" data-in="try what-if" class="bench" aria-label="Choose a patient, read the facts and see the recommendation">
+  <div class="list" data-in="try">
+    <h2>Choose a patient</h2>
+    <div class="find"><label for="find">Find a patient by number</label><input id="find" type="search" inputmode="numeric" placeholder="1 to 858" autocomplete="off"></div>
+    <details><summary>Filter and sort</summary><div>
+      <label for="which">Show</label><select id="which"></select>
+      <label for="sort">Order</label><select id="sort"><option value="id">Patient number</option><option value="down">Highest score first</option><option value="up">Lowest score first</option></select>
+    </div></details>
     <p id="count" class="soft small" aria-live="polite"></p>
     <ul id="list" aria-label="Patients"></ul>
   </div>
-  <form id="facts" autocomplete="off">
-    <h2><span class="step">2</span> Read the facts</h2>
-    <div class="walk"><button type="button" id="previous">Previous</button><button type="button" id="next">Next</button><button type="button" id="random">Random</button></div>
-    <p id="who" aria-live="polite"></p>
+  <form id="facts" data-in="what-if" autocomplete="off">
+    <h2>Change a fact</h2>
     <p id="gaps" class="soft small"></p>
     <div id="fields"></div>
     <details id="extra"><summary>More facts: infections and earlier diagnoses</summary><div id="more" class="switches"></div></details>
@@ -51,38 +57,42 @@
     <p id="mini" aria-hidden="true"></p>
   </form>
   <div id="result">
-    <h2><span class="step">3</span> See the answer</h2>
+    <h2>See the answer</h2>
+    <div class="walk"><button type="button" id="previous">Previous</button><button type="button" id="next">Next</button><button type="button" id="random">Random</button></div>
+    <p id="who" aria-live="polite"></p>
+    <div class="halves"><div>
     <p class="soft">The recommendation</p>
     <p id="advice" aria-live="polite">Loading the models</p>
     <p id="why"></p>
     <p id="truth"></p>
+    </div><div>
     <h3>Model score</h3>
     <div id="gauge"></div>
-    <p class="soft small">For ranking patients, not a true chance: the rare positive biopsies get extra weight, which pushes scores up.</p>
     <h3>The five strongest reasons</h3>
     <div id="reasons"></div>
     <p class="key small"><span class="up">raises the score</span><span class="down">lowers the score</span></p>
-    <p class="soft small">SHAP values explain the model, not the disease: a fact that raises the score does not cause cancer.</p>
+    <details class="more"><summary>How to read the score and the reasons</summary><p class="soft small">For ranking patients, not a true chance: the rare positive biopsies get extra weight, which pushes scores up.</p><p class="soft small">SHAP values explain the model, not the disease: a fact that raises the score does not cause cancer.</p></details>
+    </div></div>
   </div>
   <p class="note"><strong>This shows how the system works. It is not medical advice.</strong> Its AUC is 0.60, a little better than a coin toss (0.50). If you have a question about your own health, please ask a doctor.</p>
 </section>
 
-<section id="models" aria-labelledby="models-title">
+<section id="models" data-in="models" aria-labelledby="models-title">
   <h2 id="models-title">Two models, one answer</h2>
-  <p class="lead">For the patient above, right now:</p>
+  <p class="lead">For the patient you chose, right now:</p>
   <div id="fusion"></div>
 </section>
 
-<section id="days" aria-labelledby="days-title">
+<section id="days" data-in="days" aria-labelledby="days-title">
   <h2 id="days-title">43 days of running, and a score that was too good</h2>
   <p class="lead">The service ran every morning from 16 November to 28 December 2026 and took in 15 more rows each day. After day 18 there were no new patients left, so the same ones came back. Move through the days.</p>
   <div class="day"><button id="play" type="button">Play</button><label for="day">Day <output id="day-number">43</output></label><input id="day" type="range" min="1" max="43" value="43"></div>
   <p id="day-text" aria-live="polite"></p>
   <figure id="score-chart"></figure>
-  <p class="soft small">AUC says how well a score ranks patients: 0.5 is a coin toss, 1 is perfect. A dot is a day on which XGBoost was retrained and tested again.</p>
+  <details class="more"><summary>How to read this chart</summary><p class="soft small">AUC says how well a score ranks patients: 0.5 is a coin toss, 1 is perfect. A dot is a day on which XGBoost was retrained and tested again.</p></details>
 </section>
 
-<section id="fixes" aria-labelledby="fixes-title">
+<section id="fixes" data-in="fixes" aria-labelledby="fixes-title">
   <h2 id="fixes-title">The alarm that never stopped, before and after the fix</h2>
   <p class="lead">Each day the service asks whether the patients have changed. More than 15% of the features changed means an alarm.</p>
   <div class="choice" role="group" aria-label="Version of the code">
@@ -93,6 +103,7 @@
   <details><summary>Show the daily numbers as a table</summary><div id="table" class="scroll"></div></details>
 </section>
 </main>
+<script src="steps.js"></script>
 <footer>
   <p>By Hasan Shaikh. Data: Cervical Cancer (Risk Factors), Hospital Universitario de Caracas, <a href="https://doi.org/10.24432/C5Z310">UCI Machine Learning Repository</a>, CC BY 4.0: anonymous patients, shown as published. The number is the row in the dataset.</p>
   <p>Drawing: DBCLS, CC BY 4.0, via <a href="https://bioicons.com">Bioicons</a>, made smaller. <a href="https://github.com/hash123shaikh/cervical-cancer-ml-pipeline#what-43-days-of-running-showed">Read the full story</a>.</p>

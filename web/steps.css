@@ -1,0 +1,71 @@
+/* The look of the portfolio, and one step of the page at a time (steps.js). Loaded after style.css. */
+@font-face { font-family: "Source Serif 4"; src: url("fonts/source-serif-4.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("fonts/source-sans-3.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+:root { --ground: #f1f6f9; --brand: oklch(.47 .125 355); --brand-text: #fff; --accent: var(--brand); --on-accent: var(--brand-text); }
+[data-theme="dark"] { --ground: #101a21; --page: #15222b; --sunk: #1e2f3a; --brand: oklch(.8 .105 355); --brand-text: #101a21; --accent: var(--brand); --on-accent: var(--brand-text); }
+html { scroll-padding-top: 5rem; }
+body { background: var(--ground); font-family: "Source Sans 3", system-ui, sans-serif; font-size: 1.0625rem; }
+svg text { font-family: "Source Sans 3", system-ui, sans-serif; }
+[data-in] { scroll-margin-top: 100rem; }   /* a link to a step opens at the top of the page */
+[hidden] { display: none !important; }
+h1, h2 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; letter-spacing: -.01em; }
+h1 { font-size: clamp(1.7rem, 3.2vw, 2.35rem); line-height: 1.15; }
+h2, .bench h2, #score h2 { font-size: 1.45rem; color: var(--brand); line-height: 1.2; margin: 0 0 .7rem; display: block; }
+main:focus { outline: none; }
+.small { font-size: .95rem; }
+
+/* header and the numbered menu */
+.top { max-width: none; background: var(--page); padding-block: .7rem; gap: .4rem 1.2rem; }
+.top strong { font-family: "Source Serif 4", Georgia, serif; font-size: 1.15rem; font-weight: 600; margin-right: auto; }
+.top a { color: var(--soft); text-decoration: none; padding: .45rem 0; } .top a:hover { color: var(--ink); text-decoration: underline; }
+.top .home { border-right: 1px solid var(--line); padding-right: 1.2rem; }
+.steps { position: sticky; top: 0; z-index: 5; background: var(--page); border-bottom: 1px solid var(--line); }
+.steps ol { list-style: none; margin: 0 auto; max-width: 1180px; padding: 0 clamp(.5rem, 4vw, 2.5rem); display: flex; gap: .25rem; }
+.steps li { flex: 1 1 0; min-width: 0; }
+.steps a { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3.3rem; height: 100%; padding: .4rem; color: var(--soft); text-decoration: none; border-bottom: 3px solid transparent; line-height: 1.15; text-align: center; }
+.steps b { flex: none; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 1.5px solid var(--rest); font-size: .95rem; }
+.steps a:hover { color: var(--ink); background: var(--ground); }
+.steps a[aria-current] { color: var(--brand); font-weight: 600; border-bottom-color: var(--brand); } .steps a[aria-current] b { background: var(--brand); border-color: var(--brand); color: var(--brand-text); }
+
+/* one white card for each step */
+main { padding-block: 1.5rem 2.5rem; }
+section, .hero + section, .intro + section { padding: clamp(1.1rem, 2.6vw, 1.9rem); background: var(--page); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 1.25rem; }
+section + section { border-top: 1px solid var(--line); }
+.intro, .hero { background: none; border: 0; padding: 0; margin-bottom: 1.25rem; }
+.intro .lead, .hero .lead { margin-top: .5rem; color: var(--soft); max-width: 50rem; }
+.lead { margin-top: 0; font-size: 1.12rem; }
+.note { border-radius: 8px; }
+
+/* choosing from the list */
+.list { display: flex; flex-direction: column; align-items: stretch; gap: .6rem; }
+.list h2 { margin: 0; }
+.list .find { display: grid; gap: .2rem; } .list label { font-size: .95rem; }
+.list details > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem .7rem; align-items: center; padding-bottom: .4rem; }
+.list summary { padding: .2rem 0; }
+#count { margin: 0; } #list { flex: 1 1 15rem; }
+#list button { font-size: 1rem; }
+
+/* more to read, one click away */
+summary { color: var(--brand); } summary:hover { text-decoration: underline; }
+details.more { margin-top: .5rem; } details.more p { max-width: 52rem; margin: 0 0 .6rem; }
+.controls + details.more { margin-top: .4rem; } details.more .controls { margin: .2rem 0 1rem; }
+
+/* back and next */
+.pager { display: flex; justify-content: space-between; gap: .75rem; }
+.pager a { display: inline-flex; align-items: center; min-height: 2.9rem; padding: .4rem 1.3rem; border: 1px solid var(--brand); border-radius: 6px; color: var(--brand); background: var(--page); text-decoration: none; font-weight: 600; }
+.pager .next { margin-left: auto; background: var(--brand); color: var(--brand-text); } .pager a:hover { text-decoration: underline; }
+footer { font-size: .95rem; }
+
+@media (max-width: 800px) {
+  .steps ol { padding-inline: .25rem; gap: 0; }
+  .steps a { flex-direction: column; gap: .2rem; justify-content: flex-start; padding: .45rem .15rem; font-size: .84rem; }
+  .top strong { order: -1; flex-basis: 100%; }
+  #list { flex: none; }
+}
+
+.bench { grid-template-columns: 19rem minmax(0, 1fr); }
+[data-step="what-if"] .bench { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+#result .halves { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2.5rem; } #result h3:first-child { margin-top: 0; }
+[data-step="what-if"] #result .halves { grid-template-columns: minmax(0, 1fr); } [data-step="what-if"] #result .halves h3:first-child { margin-top: 1.5rem; }
+#advice { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; } #who { margin-bottom: 1rem; } #day-text, #drift-text { min-height: 3.2em; }
+@media (max-width: 800px) { .bench, [data-step="what-if"] .bench, #result .halves { grid-template-columns: minmax(0, 1fr); } #result .halves h3:first-child { margin-top: 1.5rem; } }

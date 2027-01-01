@@ -62,6 +62,8 @@ function mark() {   // the chosen patient, kept in view inside the list (never m
   $("random").disabled = !visible.some(p => p !== who);
 }
 
+addEventListener("step", () => { if (visible.length) mark(); });   // steps.js: the list is on screen again
+
 function step(by) {
   const i = visible.indexOf(who);
   choose(visible[i < 0 ? 0 : Math.min(visible.length - 1, Math.max(0, i + by))]);
