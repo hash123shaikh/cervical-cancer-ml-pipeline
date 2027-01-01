@@ -21,11 +21,11 @@
   <button id="theme" type="button">Dark</button>
 </header>
 <nav class="steps" aria-label="Steps"><ol>
-  <li><a href="#try"><b>1</b><span>Patient</span></a></li>
-  <li><a href="#what-if"><b>2</b><span>What if?</span></a></li>
+  <li><a href="#try"><b>1</b><span>Choose a patient</span></a></li>
+  <li><a href="#what-if"><b>2</b><span>Read and change the facts</span></a></li>
   <li><a href="#models"><b>3</b><span>Two models</span></a></li>
   <li><a href="#days"><b>4</b><span>43 days</span></a></li>
-  <li><a href="#fixes"><b>5</b><span>The alarm</span></a></li>
+  <li><a href="#fixes"><b>5</b><span>The fixes</span></a></li>
 </ol></nav>
 <main>
 <section class="hero" data-in="try">
@@ -48,7 +48,7 @@
     <ul id="list" aria-label="Patients"></ul>
   </div>
   <form id="facts" data-in="what-if" autocomplete="off">
-    <h2>Change a fact</h2>
+    <h2>Read the facts</h2>
     <p id="gaps" class="soft small"></p>
     <div id="fields"></div>
     <details id="extra"><summary>More facts: infections and earlier diagnoses</summary><div id="more" class="switches"></div></details>
@@ -68,10 +68,11 @@
     </div><div>
     <h3>Model score</h3>
     <div id="gauge"></div>
+    <p class="soft small">For ranking patients, not a true chance: the rare positive biopsies get extra weight, which pushes scores up.</p>
     <h3>The five strongest reasons</h3>
     <div id="reasons"></div>
     <p class="key small"><span class="up">raises the score</span><span class="down">lowers the score</span></p>
-    <details class="more"><summary>How to read the score and the reasons</summary><p class="soft small">For ranking patients, not a true chance: the rare positive biopsies get extra weight, which pushes scores up.</p><p class="soft small">SHAP values explain the model, not the disease: a fact that raises the score does not cause cancer.</p></details>
+    <p class="soft small">SHAP values explain the model, not the disease: a fact that raises the score does not cause cancer.</p>
     </div></div>
   </div>
   <p class="note"><strong>This shows how the system works. It is not medical advice.</strong> Its AUC is 0.60, a little better than a coin toss (0.50). If you have a question about your own health, please ask a doctor.</p>
@@ -89,7 +90,7 @@
   <div class="day"><button id="play" type="button">Play</button><label for="day">Day <output id="day-number">43</output></label><input id="day" type="range" min="1" max="43" value="43"></div>
   <p id="day-text" aria-live="polite"></p>
   <figure id="score-chart"></figure>
-  <details class="more"><summary>How to read this chart</summary><p class="soft small">AUC says how well a score ranks patients: 0.5 is a coin toss, 1 is perfect. A dot is a day on which XGBoost was retrained and tested again.</p></details>
+  <p class="soft small">AUC says how well a score ranks patients: 0.5 is a coin toss, 1 is perfect. A dot is a day on which XGBoost was retrained and tested again.</p>
 </section>
 
 <section id="fixes" data-in="fixes" aria-labelledby="fixes-title">

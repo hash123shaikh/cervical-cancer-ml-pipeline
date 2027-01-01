@@ -3,7 +3,7 @@
 ## Website, 1 January 2027
 
 **Changed**
-- The website shows one numbered step at a time, with Back and Next buttons, and has the look of the portfolio. Nothing was removed: filters, extra settings and explanations open with one click, and old links still work.
+- The website shows one numbered step at a time, with Back and Next buttons, and has the look of the portfolio. Nothing was removed: the filters open with one click, and old links still work.
 
 Data, models and results are unchanged.
 
